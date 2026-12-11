@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Crypto Cockpit</title>
+<meta name="claude:search" content="Een crypto-handelsapp met koersgrafieken per seconde, minuut, uur, dag, week, maand, jaar en de hele geschiedenis voor tien zelfgekozen favoriete munten. Je stelt een winstpercentage in en ziet meteen bij welke koers je verkoopt volgens de 20/80-regel: 80% verkopen bij het doel, 20% laten doorlopen. Met een oefenportefeuille met oefengeld en een volgoverzicht voor echte posities, in een strak metrolijn-ontwerp met gekleurde koop-, houd- en verkoopsignalen.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef1f5);--mute:light-dark(#59626e,#9aa4b2);--line:light-dark(#e2e6eb,#262c35);--card:light-dark(#f4f6f9,#151a21);--blue:#0a5cff;--red:#e6261f;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:20px;margin:28px 0 10px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:100%}
+input[type=range]{accent-color:var(--blue);border:0;padding:0;min-height:32px}input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--blue)}
+.num{font-variant-numeric:tabular-nums}.mute{color:var(--mute)}.up{color:var(--green)}.dn{color:var(--red)}
+.card{background:var(--card);border-radius:16px;padding:18px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff}
+.top{padding-top:env(safe-area-inset-top)}.top .w{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.brand{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.05}
+.src{font-size:14px;opacity:.92;margin-top:2px}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:#fff}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.seg #mReal[aria-pressed=true]{background:var(--red);color:#fff}
+.banner{display:none;background:var(--red);color:#fff;font-weight:600;font-size:15px}
+.banner .w{padding-block:9px}body.real .banner{display:block}
+</style>
+<header class="top"><div class="w">
+  <div><h1 class="brand">Crypto Cockpit</h1><div class="src" id="src">Verbinden met de koersen…</div></div>
+  <div class="seg" role="group" aria-label="Modus"><button id="mOef" aria-pressed="true">Oefenen</button><button id="mReal" aria-pressed="false">Echt geld</button></div>
+</div></header>
+<div class="banner"><div class="w">Echt geld: deze app plaatst zelf geen orders. Jij voert elke order uit op Bitvavo; hier volg je je posities, winstdoelen en de 20/80-verdeling.</div></div>
+
+<style>
+.favs{border-bottom:2px solid var(--line)}
+.favs .w{display:flex;gap:8px;padding-block:12px;overflow-x:auto;scroll-snap-type:x proximity}
+.chip{flex:none;display:grid;justify-items:start;text-align:left;padding:6px 12px;min-width:120px;border-radius:12px;scroll-snap-align:start;line-height:1.3}
+.chip b{font-size:16px}.chip span{font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.chip[aria-pressed=true] .up,.chip[aria-pressed=true] .dn{color:#fff}
+.chip.edit{border-style:dashed;justify-items:center;align-content:center;color:var(--blue)}
+</style>
+<nav class="favs" aria-label="Favoriete munten"><div class="w" id="favs"></div></nav>
+
+<style>
+.hero .w{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;padding-block:20px}
+@media(max-width:920px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.chart{padding:18px 14px 10px}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;padding:0 4px}
+.price{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.05}
+.sigw{text-align:right;max-width:100%}
+.sig{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;color:#fff;font-weight:800;font-size:18px}
+.sig.koop{background:var(--red)}.sig.houd{background:var(--amber);color:#1a1300}.sig.verkoop{background:var(--green)}
+.why{font-size:14px;margin-top:4px}
+.metro{position:relative;display:flex;justify-content:space-between;margin:20px 4px 8px}
+.metro::before{content:"";position:absolute;left:20px;right:20px;top:17px;height:8px;background:var(--blue);border-radius:4px}
+.st{position:relative;border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;font-size:13px;min-width:38px;min-height:52px;align-content:start;color:var(--mute)}
+.st i{width:26px;height:26px;margin-top:8px;border-radius:50%;background:var(--bg);border:5px solid var(--blue);transition:transform .15s}
+.st[aria-pressed=true]{color:var(--ink);font-weight:800}.st[aria-pressed=true] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--blue)}
+.cv{width:100%;height:clamp(290px,48vh,460px);display:block;touch-action:pan-y}
+</style>
+<section class="hero"><div class="w">
+  <div class="card chart">
+    <div class="head">
+      <div><div class="mute" id="cName">Bitcoin · BTC/EUR</div><div class="price num" id="cP">–</div><div id="cC" class="num"></div></div>
+      <div class="sigw"><div class="sig houd" id="sig">Houden</div><div class="why mute" id="why"></div></div>
+    </div>
+    <div class="metro" id="tfs" role="group" aria-label="Tijdschaal"></div>
+    <canvas id="cv" class="cv" aria-label="Koersgrafiek met candles, EMA 9/20/200, steun, weerstand, winstdoel en stop-loss"></canvas>
+  </div>
+
+<style>
+.plan{display:grid;gap:12px;align-content:start}
+.plan label{display:block;font-weight:600;font-size:15px}.plan label input{display:block;margin-top:4px}
+.plan output{font-weight:800;color:var(--blue)}
+.rowi{display:flex;gap:8px}.rowi button{flex:none}
+.split{display:flex;height:40px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:800;color:#fff}
+.split div{display:flex;align-items:center;justify-content:center;padding:0 6px;white-space:nowrap;overflow:hidden;transition:width .2s}
+.split .a{background:var(--green)}.split .b{background:var(--blue)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}
+.res dt{color:var(--mute)}.res dd{margin:0;text-align:right;font-weight:600}
+.big{font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.05;color:var(--green)}
+.free{border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px}
+.free.ok{background:color-mix(in srgb,var(--green) 16%,transparent)}.free.no{background:color-mix(in srgb,var(--amber) 22%,transparent)}
+</style>
+  <aside class="card plan" aria-labelledby="pt">
+    <h2 id="pt">Winstdoel &amp; 20/80</h2>
+    <div class="rowi"><label style="flex:1">Inzet (€)<input id="pStake" type="number" inputmode="decimal" min="1" step="any"></label>
+      <label style="flex:1">Aankoopkoers<input id="pBuy" type="number" inputmode="decimal" step="any" placeholder="huidige koers"></label></div>
+    <label>Verkopen bij winst van <output id="oT">20%</output><input type="range" id="pT" min="1" max="100" step="1"></label>
+    <label>Bij doel verkoop je <output id="oS">80%</output> en laat je <output id="oS2">20%</output> lopen<input type="range" id="pS" min="10" max="100" step="5"></label>
+    <div class="split" aria-hidden="true"><div class="a" id="sA">80% verkopen</div><div class="b" id="sB">20% loopt</div></div>
+    <label>Risico (stop-loss) <output id="oR">5%</output><input type="range" id="pR" min="1" max="30" step="1"></label>
+    <div><div class="mute" style="font-size:14px">Verkoopkoers bij doel</div><div class="big num" id="rTp">–</div></div>
+    <dl class="res num">
+      <dt>Verkoop bij doel</dt><dd id="rSq">–</dd>
+      <dt>Opbrengst</dt><dd id="rPr">–</dd>
+      <dt>Winst op verkochte deel</dt><dd id="rG" class="up">–</dd>
+      <dt>Blijft staan</dt><dd id="rRq">–</dd>
+      <dt>Stop-loss koers</dt><dd id="rSt" class="dn">–</dd>
+    </dl>
+    <div class="free" id="rFree"></div>
+    <button class="pri" id="pGo">Koop met dit plan (oefenen)</button>
+  </aside>
+</div></section>
+
+<style>
+.lad{padding-block:8px 24px}
+.lad p{margin:6px 0 14px;max-width:70ch}
+.lr{display:grid;grid-template-columns:4.2em minmax(0,1fr) 7.5em 7.5em;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.lr.hd{font-size:13px;color:var(--mute);border:0}
+.lr.on{font-weight:800}.lr.on b{color:var(--blue)}
+.bar{position:relative;height:18px;background:var(--card);border-radius:6px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.lr span{text-align:right}
+@media(max-width:600px){.lr{grid-template-columns:3.6em minmax(0,1fr) 6.8em}.lr .k{display:none}}
+</style>
+<section class="lad"><div class="w">
+  <h2>Winstladder tot 100%</h2>
+  <p class="mute">Per winststap zie je meteen wat <b id="lS">80%</b> verkopen oplevert bij een inzet van <b id="lSt">€ 100</b>. De zwarte streep is je inleg: komt de balk erover, dan loopt de rest gratis door.</p>
+  <div class="lr hd"><span style="text-align:left">Winst</span><span style="text-align:left">Opbrengst van verkochte deel</span><span class="k">Koers</span><span>Opbrengst</span></div>
+  <div id="ladder"></div>
+</div></section>
+
+<style>
+.pos{background:var(--card);padding-block:28px calc(28px + env(safe-area-inset-bottom))}
+.pos .card{background:var(--bg)}
+.ph{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.auto{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.sum div{background:var(--bg);border-radius:14px;padding:14px}
+.sum small{display:block;color:var(--mute);font-size:14px}.sum b{font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.15}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:16px}
+.forms form,.forms .card{display:grid;gap:10px;align-content:start}
+.forms label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+body:not(.real) .onlyR,body.real .onlyO,body.live .onlySim{display:none!important}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:14px;overflow:hidden}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td small{display:block;color:var(--mute);font-size:13px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;width:110px;max-width:100%}.prog i{display:block;height:100%}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.badge.verkoop{background:var(--green)}.badge.houd{background:var(--amber);color:#1a1300}.badge.loopt{background:var(--blue)}.badge.stop{background:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts button,.acts a{min-height:40px;padding:0 10px;font-size:14px}
+.empty{padding:18px;text-align:center;color:var(--mute)}
+#sellBox{margin-bottom:16px;display:grid;gap:10px;max-width:520px}#sellBox[hidden]{display:none}
+</style>
+<section class="pos"><div class="w">
+  <div class="ph"><h2 id="posT">Oefenportefeuille</h2>
+    <label class="auto onlyO"><input type="checkbox" id="auto"> Automatisch verkopen bij winstdoel en stop-loss</label></div>
+  <div class="sum num" id="sum"></div>
+  <div class="forms">
+    <form id="fO" class="card onlyO">
+      <h3 style="margin:0">Oefenaankoop</h3>
+      <div class="g2"><label>Munt<select id="oSym"></select></label><label>Bedrag (€)<input id="oAmt" type="number" inputmode="decimal" min="1" step="any"></label></div>
+      <div class="mute" style="font-size:14px" id="oInfo"></div>
+      <button class="pri" type="submit">Kopen met oefengeld</button>
+    </form>
+    <div class="card onlyO">
+      <h3 style="margin:0">Oefengeld</h3>
+      <label>Startbedrag (€)<input id="oStart" type="number" inputmode="decimal" min="10" step="any"></label>
+      <button id="oReset">Opnieuw beginnen</button>
+      <label class="onlySim">Tempo simulatie<select id="spd"><option value="1">Normaal (1×)</option><option value="10">Snel (10×)</option><option value="60">Turbo (60×)</option></select></label>
+    </div>
+    <form id="fR" class="card onlyR">
+      <h3 style="margin:0">Echte aankoop vastleggen</h3>
+      <div class="g2"><label>Munt<select id="rSym"></select></label><label>Aantal munten<input id="rQty" type="number" inputmode="decimal" min="0" step="any"></label></div>
+      <label>Aankoopkoers (€)<input id="rBuy" type="number" inputmode="decimal" min="0" step="any"></label>
+      <div class="mute" style="font-size:14px" id="rInfo"></div>
+      <div class="acts"><button class="pri" type="submit">Positie toevoegen</button><a class="btn" id="rLink" href="https://account.bitvavo.com/" target="_blank" rel="noopener">Open op Bitvavo</a></div>
+    </form>
+  </div>
+  <form id="sellBox" class="card" hidden>
+    <h3 style="margin:0" id="sbT">Verkoop registreren</h3>
+    <div class="g2"><label>Verkocht aantal<input id="sbQ" type="number" inputmode="decimal" min="0" step="any"></label><label>Verkoopkoers (€)<input id="sbP" type="number" inputmode="decimal" min="0" step="any"></label></div>
+    <div class="acts"><button class="pri" type="submit">Registreren</button><button type="button" id="sbX">Annuleren</button></div>
+  </form>
+  <div class="scroll"><table class="stack num" id="tbl"></table></div>
+  <h3>Transacties</h3>
+  <div class="scroll"><table class="stack num" id="logT"></table></div>
+  <p class="mute" style="font-size:13px;margin-top:20px">Geen financieel advies. Signalen zijn rekenregels (steun en weerstand van de laatste 40 candles plus EMA 9/20/200) en geen voorspelling. Oefenaankopen rekenen 0,25% kosten per transactie.</p>
+</div></section>
+
+<style>
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:30}.mod[hidden]{display:none}
+.box{background:var(--bg);border-radius:16px;padding:20px;max-width:680px;width:100%;max-height:90vh;overflow:auto;display:grid;gap:12px}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ml label{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;font-weight:600}
+.ml label:has(input:checked){border-color:var(--blue)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:40;width:min(560px,calc(100% - 32px))}
+.toast div{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast div.s{background:var(--green);color:#fff}
+</style>
+<div id="mod" class="mod" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <h2 id="mt">Kies je 10 favorieten</h2><p class="mute" style="margin:0"><span id="mc">0</span> van 10 gekozen</p>
+  <div id="ml" class="ml"></div>
+  <div class="acts"><button class="pri" id="mOk">Opslaan</button><button id="mX">Annuleren</button></div>
+</div></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const COINS=[['BTC','Bitcoin',85000],['ETH','Ethereum',3000],['SOL','Solana',150],['XRP','XRP',2],['ADA','Cardano',.6],['DOGE','Dogecoin',.15],['DOT','Polkadot',4.5],['LINK','Chainlink',15],['AVAX','Avalanche',22],['LTC','Litecoin',80],['BNB','BNB',600],['TRX','TRON',.25],['XLM','Stellar',.3],['ATOM','Cosmos',4.5],['NEAR','NEAR',2.8],['UNI','Uniswap',8],['AAVE','Aave',200],['ARB','Arbitrum',.45],['OP','Optimism',.9],['SUI','Sui',3],['PEPE','Pepe',.00001],['SHIB','Shiba Inu',.000013],['HBAR','Hedera',.2],['ICP','Internet Computer',5.5],['FET','Fetch.ai',.8],['INJ','Injective',14],['ALGO','Algorand',.2],['XTZ','Tezos',.7],['POL','Polygon',.25],['TON','Toncoin',3]];
+const CM=Object.fromEntries(COINS.map(c=>[c[0],{s:c[0],n:c[1],b:c[2]}]));
+const TFS=[['sec','Sec'],['min','Min'],['uur','Uur'],['dag','Dag'],['week','Week'],['maand','Maand'],['jaar','Jaar'],['alles','Alles']];
+const WSU='wss://ws.bitvavo.com/v2/',FEE=.0025,LS='cryptoCockpit.v1';
+const MK=new Set();
+const DEF={settings:{favs:['BTC','ETH','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT','LTC'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
+let S=JSON.parse(JSON.stringify(DEF)),live=false,detected=false;
+const P={},cache={},loading={};
+
+const nf=(v,o)=>new Intl.NumberFormat('nl-NL',o).format(v);
+const fp=v=>{if(!isFinite(v))return'–';const a=Math.abs(v);return'€ '+(a>=1?nf(v,{minimumFractionDigits:2,maximumFractionDigits:2}):a>=.01?nf(v,{minimumFractionDigits:4,maximumFractionDigits:4}):nf(v,{maximumSignificantDigits:4}))};
+const fe=v=>isFinite(v)?(v<0?'−':'')+'€ '+nf(Math.abs(v),{minimumFractionDigits:2,maximumFractionDigits:2}):'–';
+const fq=v=>isFinite(v)?nf(v,{maximumSignificantDigits:6}):'–';
+const pc=v=>isFinite(v)?(v>=0?'+':'−')+nf(Math.abs(v),{maximumFractionDigits:2})+'%':'';
+const short=v=>{const a=Math.abs(v);return a>=1000?nf(v,{maximumFractionDigits:0}):a>=1?nf(v,{maximumFractionDigits:2}):nf(v,{maximumSignificantDigits:4})};
+const id6=()=>Math.random().toString(36).slice(2,9);
+const book=()=>S.settings.mode==='real'?S.real:S.paper;
+const tgtP=x=>x.buy*(1+x.tgt/100);
+const stopP=x=>x.part?x.buy:x.buy*(1-x.risk/100);
+
+/* ---------- opslag ---------- */
+function clean(){const st=S.settings;st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(s=>CM[s]).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10);if(!st.favs.length)st.favs=DEF.settings.favs.slice();
+  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';
+  for(const k of ['stake','target','split','risk','speed']){st[k]=+st[k];if(!isFinite(st[k])||st[k]<=0)st[k]=DEF.settings[k]}
+  for(const b of [S.paper,S.real]){b.pos=(Array.isArray(b.pos)?b.pos:[]).filter(x=>x&&CM[x.sym]&&+x.qty>0&&+x.buy>0).map(x=>({...x,qty:+x.qty,buy:+x.buy,cost:+x.cost||x.qty*x.buy,tgt:+x.tgt||20,split:+x.split||80,risk:+x.risk||5}));b.log=Array.isArray(b.log)?b.log.filter(x=>x&&CM[x.sym]).slice(0,200):[]}
+  S.paper.cash=+S.paper.cash;if(!isFinite(S.paper.cash))S.paper.cash=S.paper.start=1000}
+function merge(v){for(const k of ['settings','paper','real'])if(v&&v[k]&&typeof v[k]==='object')S[k]=Object.assign(JSON.parse(JSON.stringify(DEF[k])),v[k]);clean()}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)merge(v)}catch(e){}}
+let db=null,uid=null,dbReady=false,saveT=null,pushing=false,again=false;const sent={};
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(push,800)}
+async function push(){if(!db||!dbReady)return;if(pushing){again=true;return}pushing=true;try{for(const k of ['settings','paper','real']){const s=JSON.stringify(S[k]);if(sent[k]!==s){await db.doc(`data/users/${uid}/${k}`).set(JSON.parse(s));sent[k]=s}}}catch(e){}finally{pushing=false;if(again){again=false;push()}}}
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+async function initDb(){try{if(!(window.claude&&window.claude.use))return;const d=await within(window.claude.use('db'),15000);if(!d)return;const u=await within(window.claude.use('user'),10000);uid=u&&await u.id();if(!uid)return;db=d;await readDb()}catch(e){}}
+async function readDb(tries=0){try{const ks=['settings','paper','real'];const snaps=await within(Promise.all(ks.map(k=>db.doc(`data/users/${uid}/${k}`).get())),10000);if(!snaps)throw 0;
+  const v={};let sure=true;snaps.forEach((s,i)=>{if(s.exists){v[ks[i]]=JSON.parse(JSON.stringify(s.data()));sent[ks[i]]=JSON.stringify(v[ks[i]])}else if(s.metadata&&s.metadata.fromCache)sure=false});
+  if(Object.keys(v).length)merge(v);if(Object.keys(v).length||sure){dbReady=true;save()}else if(tries<3)setTimeout(()=>readDb(tries+1),5000);
+  setSrc();buildFavs();renderAll();ensureView()}catch(e){if(tries<3)setTimeout(()=>readDb(tries+1),5000)}}
+
+/* ---------- koersen ---------- */
+let ws=null,wsP=null,rid=1000,subd='';const pend=new Map();
+function wsConn(){if(ws&&ws.readyState===1)return Promise.resolve(ws);if(wsP)return wsP;
+  wsP=new Promise((res,rej)=>{let w;try{w=new WebSocket(WSU)}catch(e){wsP=null;return rej(e)}
+    const to=setTimeout(()=>{try{w.close()}catch(e){}},7000);
+    w.onopen=()=>{clearTimeout(to);ws=w;wsP=null;res(w)};
+    w.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}onMsg(m)};
+    w.onclose=()=>{clearTimeout(to);const was=ws===w;ws=null;wsP=null;subd='';for(const p of pend.values()){clearTimeout(p.t);p.rej(new Error('verbinding dicht'))}pend.clear();rej(new Error('geen verbinding'));if(live&&was)setTimeout(()=>wsConn().then(sub).catch(()=>{}),3000)}});
+  return wsP}
+function onMsg(m){
+  if(m.event==='ticker'&&m.market){const s=String(m.market).slice(0,-4),p=+m.lastPrice;if(CM[s]&&p>0){P[s]=P[s]||{o:p};P[s].p=p}return}
+  let k=m.requestId!=null&&pend.has(m.requestId)?m.requestId:null;
+  if(k==null)for(const [id,p] of pend)if(p.a===m.action&&(!m.market||p.m===m.market)&&(!m.interval||p.iv===m.interval)){k=id;break}
+  if(k==null)return;const p=pend.get(k);pend.delete(k);clearTimeout(p.t);if(m.errorCode)p.rej(new Error(m.error||'fout'));else p.res(m.response)}
+async function rpc(o,ms=8000){const w=await wsConn();return new Promise((res,rej)=>{const id=++rid,t=setTimeout(()=>{pend.delete(id);rej(new Error('time-out'))},ms);pend.set(id,{res,rej,t,a:o.action,m:o.market,iv:o.interval});w.send(JSON.stringify({...o,requestId:id}))})}
+function sub(){if(!ws||ws.readyState!==1)return;const want=[...new Set([...S.settings.favs,S.settings.sel,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])].filter(s=>MK.has(s)).map(s=>s+'-EUR');const key=want.join();if(!want.length||key===subd)return;subd=key;try{ws.send(JSON.stringify({action:'subscribe',channels:[{name:'ticker',markets:want}]}))}catch(e){}}
+function applyT(r){for(const x of r){const m=String(x.market||'');if(!m.endsWith('-EUR'))continue;const s=m.slice(0,-4);if(!CM[s])continue;const p=+x.last,o=+x.open;if(p>0){MK.add(s);P[s]={p,o:o>0?o:p}}}}
+async function detect(){try{const r=await rpc({action:'getTicker24h'},6000);if(Array.isArray(r)&&r.length){live=true;applyT(r);sub()}}catch(e){live=false}detected=true;document.body.classList.toggle('live',live);if(!live)initSim()}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const gs=r=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+const day=()=>Math.floor(Date.now()/864e5);
+const CFG={sec:[120,1e3,.0005,0],min:[120,6e4,.0018,0],uur:[120,36e5,.008,.0002],dag:[180,864e5,.035,.0015],full:[2400,864e5,.024,.0009]};
+const tick$=Math.random;
+function initSim(){for(const [s,,b] of COINS){if(P[s])continue;const r=rng(hash(s+day()));const p=b*Math.exp(.06*gs(r));P[s]={p,o:p*Math.exp(-.03*gs(r))}}}
+function sim(sym,k){const [n,step,vol,mu]=CFG[k];const r=rng(hash(sym+k+day()));const end=P[sym]?P[sym].p:CM[sym].b;const now=Math.floor(Date.now()/step)*step;const cl=new Array(n);cl[n-1]=end;
+  for(let i=n-2;i>=0;i--){const cyc=k==="full"?.0025*Math.sin(i/170):0;cl[i]=cl[i+1]*Math.exp(-(mu+cyc)+vol*gs(r))}
+  return cl.map((c,i)=>{const o=i?cl[i-1]:c*Math.exp(vol*gs(r)*.5);return{t:now-(n-1-i)*step,o,h:Math.max(o,c)*(1+Math.abs(gs(r))*vol*.45),l:Math.min(o,c)*(1-Math.abs(gs(r))*vol*.45),c}})}
+const toC=a=>a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).filter(x=>x.c>0).sort((a,b)=>a.t-b.t);
+async function liveRaw(sym,k){const m=sym+'-EUR';if(!MK.has(sym))throw new Error('niet op Bitvavo');
+  const one=async(iv,limit,end)=>{const o={action:'getCandles',market:m,interval:iv,limit};if(end)o.end=end;const r=await rpc(o,12000);return Array.isArray(r)?r:[]};
+  if(k==='min')return toC(await one('1m',120));
+  if(k==='uur')return toC(await one('1h',120));
+  if(k==='dag')return toC(await one('1d',180));
+  let end=0,all=[];for(let i=0;i<4;i++){const r=await one('1d',1440,end);if(!r.length)break;all=all.concat(r);end=Math.min(...r.map(x=>+x[0]))-1;if(r.length<1440)break}
+  const seen=new Set();return toC(all).filter(x=>!seen.has(x.t)&&seen.add(x.t))}
+const baseOf=tf=>['sec','min','uur','dag'].includes(tf)?tf:'full';
+async function ensure(sym,k,force){const key=sym+'|'+k;if((cache[key]&&!force)||loading[key])return;loading[key]=1;try{let d;
+  if(!live)d=sim(sym,k);else if(k==='sec')d=cache[key]||[];else{d=await liveRaw(sym,k);if(!d.length)throw 0}
+  d.at=Date.now();cache[key]=d}catch(e){if(!cache[key]){const d=sim(sym,k);d.fake=1;d.at=Date.now();cache[key]=d}}finally{delete loading[key]}}
+function agg(d,key){const out=[];let cur=null,k0=null;for(const x of d){const k=key(new Date(x.t));if(k!==k0){cur={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c};out.push(cur);k0=k}else{cur.h=Math.max(cur.h,x.h);cur.l=Math.min(cur.l,x.l);cur.c=x.c}}return out}
+const wk=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return +x};
+function view(sym,tf){const d=cache[sym+'|'+baseOf(tf)];if(!d)return null;let v=d;
+  if(tf==='week')v=agg(d,wk).slice(-156);else if(tf==='maand')v=agg(d,x=>x.getFullYear()*12+x.getMonth());else if(tf==='jaar')v=agg(d,x=>x.getFullYear());
+  v.fake=d.fake;return v}
+function bump(sym,p){const now=Date.now();for(const k of ['sec','min','uur','dag','full']){const d=cache[sym+'|'+k];if(!d)continue;const step=CFG[k][1],last=d[d.length-1];
+  if(!last||now-last.t>=step){d.push({t:Math.floor(now/step)*step,o:last?last.c:p,h:Math.max(p,last?last.c:p),l:Math.min(p,last?last.c:p),c:p});if(k!=='full'&&d.length>CFG[k][0])d.shift()}
+  else{last.c=p;if(p>last.h)last.h=p;if(p<last.l)last.l=p}}}
+async function ensureView(){const s=S.settings.sel,k=baseOf(S.settings.tf);await ensure(s,k);draw();renderHead()}
+
+/* ---------- signalen ---------- */
+function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))}
+function sr(d){const w=d.slice(-41,-1);if(w.length<5)return null;let lo=Infinity,hi=-Infinity;for(const z of w){if(z.l<lo)lo=z.l;if(z.h>hi)hi=z.h}return{sup:lo,res:hi,from:d.length-1-w.length}}
+function signal(sym,d){const p=P[sym]&&P[sym].p;if(!p)return{k:'houd',t:'Koers laden…'};
+  for(const x of book().pos.filter(y=>y.sym===sym)){if(!x.part&&p>=tgtP(x))return{k:'verkoop',t:`Winstdoel +${x.tgt}% bereikt: verkoop ${x.split}%`};if(p<=stopP(x))return{k:'verkoop',t:x.part?'Rest zakt naar aankoopkoers: veiligstellen':`Stop-loss −${x.risk}% geraakt`}}
+  if(!d||d.length<8)return{k:'houd',t:'Te weinig data, afwachten'};
+  const c=d.map(z=>z.c),n=c.length-1,b=sr(d);const e9=ema(c,9),e20=ema(c,20),e200=c.length>=200?ema(c,200)[n]:null;
+  if(b&&b.res>b.sup){const r=(p-b.sup)/(b.res-b.sup);if(r>=.88)return{k:'verkoop',t:'Vlak onder weerstand '+fp(b.res)};if(r<=.22&&c[n]>=c[n-1])return{k:'koop',t:'Net boven steun '+fp(b.sup)+', koers draait op'}}
+  if(e9[n]>e20[n])return{k:'houd',t:'EMA 9 boven EMA 20'+(e200&&p>e200?' en boven EMA 200':'')+': trend omhoog'};
+  return{k:'houd',t:'EMA 9 onder EMA 20: afwachten'}}
+const SIGN={koop:'Kopen',houd:'Houden',verkoop:'Verkopen'};
+
+/* ---------- grafiek ---------- */
+const cv=$('#cv');let hover=-1,G=null;
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const cssv=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const p2=n=>String(n).padStart(2,'0');
+function tl(t,tf,full){const D=new Date(t),hm=p2(D.getHours())+':'+p2(D.getMinutes()),dm=D.getDate()+' '+MON[D.getMonth()],my=MON[D.getMonth()]+' '+String(D.getFullYear()).slice(2);
+  if(full)return tf==='jaar'?String(D.getFullYear()):tf==='maand'?MON[D.getMonth()]+' '+D.getFullYear():['sec','min','uur'].includes(tf)?dm+' '+hm+(tf==='sec'?':'+p2(D.getSeconds()):''):(tf==='week'?'week van ':'')+dm+' '+D.getFullYear();
+  return tf==='sec'?hm+':'+p2(D.getSeconds()):tf==='min'?hm:tf==='uur'?dm+' '+p2(D.getHours())+'u':tf==='dag'?dm:tf==='jaar'?String(D.getFullYear()):tf==='week'?dm+' '+String(D.getFullYear()).slice(2):my}
+function draw(){const sym=S.settings.sel,tf=S.settings.tf,d=view(sym,tf);const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const ink=cssv('--ink')||'#0e1116',mute=cssv('--mute')||'#59626e',line=cssv('--line')||'#e2e6eb',bg=cssv('--card')||'#f4f6f9';
+  g.font='600 12px Figtree,system-ui,sans-serif';g.textBaseline='alphabetic';
+  if(!d||d.length<2){g.fillStyle=mute;g.font='600 15px Figtree,system-ui,sans-serif';g.fillText(tf==='sec'&&live?'Seconden worden live verzameld…':'Koersen laden…',12,34);G=null;return}
+  const L=6,R=74,T=16,B=26,cw=W-L-R,ch=H-T-B,n=d.length;
+  let lo=Infinity,hi=-Infinity;for(const z of d){if(z.l<lo)lo=z.l;if(z.h>hi)hi=z.h}
+  const lines=[],mine=book().pos.filter(x=>x.sym===sym);
+  for(const x of mine){lines.push([x.buy,ink,'Aankoop',[2,3]]);if(!x.part)lines.push([tgtP(x),'#00a05a','Doel +'+x.tgt+'%',[7,4]]);lines.push([stopP(x),'#e6261f',x.part?'Stop op aankoop':'Stop −'+x.risk+'%',[2,4]])}
+  if(!mine.length){const pl=plan();if(pl.buy){lines.push([pl.tp,'#00a05a','Doel +'+S.settings.target+'%',[7,4]]);lines.push([pl.stop,'#e6261f','Stop −'+S.settings.risk+'%',[2,4]])}}
+  const span=hi-lo;for(const l of lines)if(l[0]<hi+span*1.2&&l[0]>lo-span*1.2){lo=Math.min(lo,l[0]);hi=Math.max(hi,l[0])}
+  const pad=(hi-lo)*.06||hi*.01;lo-=pad;hi+=pad;
+  const y=v=>T+(hi-v)/(hi-lo)*ch,bw=cw/n,x=i=>L+i*bw+bw/2;G={L,cw,bw,n,d};
+  g.strokeStyle=line;g.lineWidth=1;g.fillStyle=mute;g.textAlign='left';
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(short(v),L+cw+6,yy+4)}
+  g.textAlign='center';const ticks=W<500?3:5;for(let i=0;i<ticks;i++){const k=Math.round((n-1)*(i+.5)/ticks);g.fillText(tl(d[k].t,tf),x(k),H-8)}
+  const b=sr(d);if(b&&tf!=='alles'){g.setLineDash([3,4]);g.strokeStyle=mute;g.fillStyle=mute;g.textAlign='left';for(const [v,lab] of [[b.sup,'Steun'],[b.res,'Weerstand']]){const yy=y(v),x0=x(Math.max(0,b.from));g.beginPath();g.moveTo(x0,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(lab,x0+2,v===b.sup?yy+14:yy-5)}g.setLineDash([])}
+  const asLine=tf==='alles'||n>240;
+  if(asLine){g.beginPath();d.forEach((z,i)=>i?g.lineTo(x(i),y(z.c)):g.moveTo(x(i),y(z.c)));g.strokeStyle='#0a5cff';g.lineWidth=2;g.stroke();g.lineTo(x(n-1),T+ch);g.lineTo(x(0),T+ch);g.closePath();const gr=g.createLinearGradient(0,T,0,T+ch);gr.addColorStop(0,'rgba(10,92,255,.28)');gr.addColorStop(1,'rgba(10,92,255,0)');g.fillStyle=gr;g.fill()}
+  else{const w2=Math.max(1,bw*.66);for(let i=0;i<n;i++){const z=d[i],up=z.c>=z.o;g.strokeStyle=g.fillStyle=up?'#00a05a':'#e6261f';const xx=Math.round(x(i))+.5;g.lineWidth=1;g.beginPath();g.moveTo(xx,y(z.h));g.lineTo(xx,y(z.l));g.stroke();const yo=y(z.o),yc=y(z.c);g.fillRect(x(i)-w2/2,Math.min(yo,yc),w2,Math.max(1,Math.abs(yc-yo)))}}
+  const c=d.map(z=>z.c);g.textAlign='right';let ly=[];
+  for(const [nn,col] of [[9,'#0a5cff'],[20,'#ffb400'],[200,mute]]){if(nn===200&&c.length<210)continue;if(asLine&&nn===9)continue;const e=ema(c,nn);g.beginPath();e.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=col;g.lineWidth=nn===200?1.6:1.8;g.stroke();
+    let yy=y(e[n-1])-6;for(const o of ly)if(Math.abs(o-yy)<13)yy=o-13;ly.push(yy);g.fillStyle=col;g.fillText('EMA '+nn,L+cw-4,yy)}
+  g.textAlign='left';for(const [v,col,lab,dash] of lines){if(v<lo||v>hi)continue;const yy=Math.round(y(v))+.5;g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.setLineDash([]);
+    const t=lab+' '+fp(v),tw=g.measureText(t).width+10;g.fillStyle=bg;g.fillRect(L+4,yy-17,tw,15);g.fillStyle=col;g.fillText(t,L+9,yy-6)}
+  const p=c[n-1],yy=y(p);g.fillStyle='#0a5cff';g.fillRect(L+cw+1,yy-11,R-1,22);g.fillStyle='#fff';g.font='800 12px Figtree,system-ui,sans-serif';g.fillText(short(p),L+cw+6,yy+4);
+  if(hover>=0&&hover<n){const z=d[hover],xx=Math.round(x(hover))+.5;g.strokeStyle=ink;g.globalAlpha=.4;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,T+ch);g.stroke();g.globalAlpha=1;
+    const t1=tl(z.t,tf,1),t2=`O ${short(z.o)}  H ${short(z.h)}  L ${short(z.l)}  S ${short(z.c)}`;g.font='600 12px Figtree,system-ui,sans-serif';const tw=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
+    const bx=Math.min(Math.max(L,xx-tw/2),L+cw-tw);g.fillStyle=ink;g.fillRect(bx,T,tw,38);g.fillStyle=cssv('--bg')||'#fff';g.fillText(t1,bx+8,T+15);g.fillText(t2,bx+8,T+31)}}
+cv.addEventListener('pointermove',e=>{if(!G)return;const r=cv.getBoundingClientRect();const i=Math.floor((e.clientX-r.left-G.L)/G.bw);hover=i>=0&&i<G.n?i:-1;draw()});
+cv.addEventListener('pointerleave',()=>{hover=-1;draw()});
+const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+
+/* ---------- plan & 20/80 ---------- */
+const pStake=$('#pStake'),pBuy=$('#pBuy'),pT=$('#pT'),pS=$('#pS'),pR=$('#pR');
+function plan(){const st=+pStake.value||0,cur=P[S.settings.sel]&&P[S.settings.sel].p,buy=+pBuy.value||cur||0,t=S.settings.target/100,s=S.settings.split/100,r=S.settings.risk/100,q=buy?st/buy:0,tp=buy*(1+t);
+  return{st,buy,q,tp,t,s,sq:q*s,rq:q*(1-s),pr:q*s*tp,gain:st*s*t,rest:q*(1-s)*tp,stop:buy*(1-r),loss:st*r,free:1/s-1}}
+function renderPlan(){const st=S.settings,pl=plan(),sym=st.sel;
+  $('#oT').textContent='+'+st.target+'%';$('#oS').textContent=st.split+'%';$('#oS2').textContent=(100-st.split)+'%';$('#oR').textContent='−'+st.risk+'%';
+  $('#sA').style.width=st.split+'%';$('#sB').style.width=(100-st.split)+'%';$('#sA').textContent=st.split+'% verkopen';$('#sB').textContent=st.split<100?(100-st.split)+'% loopt':'';
+  $('#rTp').textContent=pl.buy?fp(pl.tp):'–';$('#rSq').textContent=pl.buy?fq(pl.sq)+' '+sym+' ('+st.split+'%)':'–';$('#rPr').textContent=pl.buy?fe(pl.pr):'–';$('#rG').textContent=pl.buy?'+'+fe(pl.gain).replace('−',''):'–';
+  $('#rRq').textContent=pl.buy?(st.split<100?fq(pl.rq)+' '+sym+' ≈ '+fe(pl.rest):'niets'):'–';$('#rSt').textContent=pl.buy?fp(pl.stop)+' (max '+fe(pl.loss)+')':'–';
+  const f=$('#rFree');if(st.split>=100){f.className='free ok';f.textContent='Je verkoopt alles bij het doel: winst vastgezet, niets loopt door.'}
+  else if(pl.t+1e-9>=pl.free){f.className='free ok';f.textContent=`Inleg terug: met ${st.split}% verkopen haal je je volledige inzet eruit. De resterende ${100-st.split}% loopt gratis door; de stop schuift dan naar je aankoopkoers.`}
+  else{f.className='free no';f.textContent=`Bij +${nf(pl.free*100,{maximumFractionDigits:1})}% haal je met ${st.split}% verkopen je volledige inzet terug. Nu nog niet: de rest loopt met risico.`}
+  $('#pGo').textContent=st.mode==='real'?'Neem over in echte aankoop':'Koop met dit plan (oefenen)';
+  renderLadder()}
+function renderLadder(){const pl=plan(),st=S.settings,steps=[5,10,15,20,25,30,40,50,60,75,100];if(!steps.includes(st.target))steps.push(st.target);steps.sort((a,b)=>a-b);
+  $('#lS').textContent=st.split+'%';$('#lSt').textContent=fe(pl.st);const max=pl.st*st.split/100*2||1,mark=Math.min(100,pl.st/max*100);
+  $('#ladder').innerHTML=steps.map(p=>{const tp=pl.buy*(1+p/100),pr=pl.q*st.split/100*tp,ok=pr>=pl.st-1e-9;return`<div class="lr${p===st.target?' on':''}"><b>+${p}%</b><div class="bar"><i style="width:${Math.min(100,pr/max*100).toFixed(1)}%;background:${ok?'var(--green)':'var(--amber)'}"></i><u style="left:${mark.toFixed(1)}%"></u></div><span class="k num">${pl.buy?fp(tp):'–'}</span><span class="num">${pl.buy?fe(pr):'–'}</span></div>`}).join('')}
+pStake.addEventListener('input',()=>{const v=+pStake.value;if(v>0){S.settings.stake=v;save()}renderPlan();draw()});
+pBuy.addEventListener('input',()=>{renderPlan();draw()});
+for(const [el,k] of [[pT,'target'],[pS,'split'],[pR,'risk']])el.addEventListener('input',()=>{S.settings[k]=+el.value;save();renderPlan();draw()});
+$('#pGo').addEventListener('click',()=>{const sym=S.settings.sel,p=P[sym]&&P[sym].p;if(!p)return;const pl=plan();
+  if(S.settings.mode==='real'){$('#rSym').value=sym;$('#rQty').value=+(pl.q).toPrecision(6);$('#rBuy').value=+(pl.buy).toPrecision(8);updRInfo();$('#fR').scrollIntoView({behavior:'smooth',block:'center'});$('#rQty').focus({preventScroll:true})}
+  else buyPaper(sym,pl.st)});
+
+/* ---------- handelen ---------- */
+function toast(m,strong){const e=document.createElement('div');if(strong)e.className='s';e.textContent=m;$('#toast').prepend(e);setTimeout(()=>e.remove(),strong?10000:4500)}
+function logIt(b,e){b.log.unshift({ts:Date.now(),...e});if(b.log.length>200)b.log.length=200}
+function buyPaper(sym,eur){const p=P[sym]&&P[sym].p;eur=+eur;if(!p||!(eur>0))return toast('Vul een bedrag in');const b=S.paper;if(eur>b.cash+1e-9)return toast('Niet genoeg oefengeld: saldo '+fe(b.cash));
+  const qty=eur*(1-FEE)/p;b.cash-=eur;const st=S.settings;b.pos.push({id:id6(),sym,qty,buy:p,cost:eur,tgt:st.target,split:st.split,risk:st.risk,ts:Date.now(),part:false});
+  logIt(b,{sym,t:'Koop',qty,p,eur,pl:0});save();renderAll();toast(`Gekocht: ${fq(qty)} ${sym} à ${fp(p)}. Doel ${fp(p*(1+st.target/100))}`)}
+function sellPaper(id,frac,why){const b=S.paper,x=b.pos.find(y=>y.id===id);if(!x)return;const p=P[x.sym].p;if(frac>=.999)frac=1;const q=x.qty*frac,eur=q*p*(1-FEE),cp=x.cost*frac,pl=eur-cp;
+  b.cash+=eur;x.qty-=q;x.cost-=cp;if(frac<1)x.part=true;if(frac===1||x.qty<=1e-12)b.pos=b.pos.filter(y=>y!==x);
+  logIt(b,{sym:x.sym,t:why||'Verkoop',qty:q,p,eur,pl});save();toast(`${why||'Verkocht'}: ${fq(q)} ${x.sym} à ${fp(p)} → ${pl>=0?'winst':'verlies'} ${fe(Math.abs(pl))}`,pl>0)}
+function autoRules(){let ch=false;const sp=S.paper.pos.slice();
+  if(S.settings.auto)for(const x of sp){const p=P[x.sym]&&P[x.sym].p;if(!p)continue;if(!x.part&&p>=tgtP(x)){sellPaper(x.id,x.split/100,`Auto ${x.split}% bij +${x.tgt}%`);ch=true}else if(p<=stopP(x)){sellPaper(x.id,1,x.part?'Auto rest veiliggesteld':`Auto stop-loss −${x.risk}%`);ch=true}}
+  for(const x of S.real.pos){const p=P[x.sym]&&P[x.sym].p;if(!p)continue;const hit=!x.part&&p>=tgtP(x),stop=p<=stopP(x);
+    if(hit&&!x.al){x.al=1;ch=true;toast(`${x.sym} raakt je doel +${x.tgt}%: verkoop ${x.split}% (${fq(x.qty*x.split/100)} ${x.sym}) op Bitvavo`,1)}
+    if(stop&&!x.sl){x.sl=1;ch=true;toast(`${x.sym} raakt je stop ${fp(stopP(x))}: overweeg te verkopen op Bitvavo`)}
+    if(!hit&&x.al&&p<tgtP(x)*.99){x.al=0;ch=true}if(!stop&&x.sl&&p>stopP(x)*1.01){x.sl=0;ch=true}}
+  if(ch){save();renderAll()}}
+
+/* ---------- weergave ---------- */
+function buildFavs(){$('#favs').innerHTML=S.settings.favs.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===S.settings.sel}"><b>${s}</b><span class="num" data-f="p">–</span><span class="num" data-f="c"></span></button>`).join('')+'<button class="chip edit" id="edF">Favorieten<br>wijzigen</button>';updFavs()}
+function updFavs(){for(const b of document.querySelectorAll('#favs .chip[data-s]')){const q=P[b.dataset.s];b.setAttribute('aria-pressed',b.dataset.s===S.settings.sel);if(!q)continue;const ch=(q.p/q.o-1)*100;b.querySelector('[data-f=p]').textContent=fp(q.p);const c=b.querySelector('[data-f=c]');c.textContent=pc(ch)+' 24u';c.className='num '+(ch>=0?'up':'dn')}}
+$('#favs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='edF')return openMod();S.settings.sel=b.dataset.s;save();hover=-1;pBuy.value='';updFavs();renderHead();renderPlan();draw();ensureView();pollSel()});
+function buildTfs(){$('#tfs').innerHTML=TFS.map(([k,l])=>`<button class="st" data-k="${k}" aria-pressed="${k===S.settings.tf}"><i></i>${l}</button>`).join('')}
+$('#tfs').addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;S.settings.tf=b.dataset.k;save();hover=-1;for(const x of document.querySelectorAll('.st'))x.setAttribute('aria-pressed',x===b);draw();ensureView()});
+function renderHead(){const sym=S.settings.sel,q=P[sym],c=CM[sym];$('#cName').textContent=c.n+' · '+sym+'/EUR';$('#cP').textContent=q?fp(q.p):'–';
+  if(q){const ch=(q.p/q.o-1)*100;$('#cC').textContent=pc(ch)+' afgelopen 24 uur';$('#cC').className='num '+(ch>=0?'up':'dn')}
+  const v=view(sym,S.settings.tf),s=signal(sym,v);const el=$('#sig');el.className='sig '+s.k;el.textContent=SIGN[s.k];$('#why').textContent=s.t+(v&&v.fake&&live?' · geen live candles voor deze munt':'')}
+function setSrc(){$('#src').textContent=(!detected?'Verbinden met de koersen…':live?(ws&&ws.readyState===1?'Live koersen van Bitvavo in euro':'Live verbinding herstellen…'):'Simulatie met voorbeeldkoersen: live koersen worden in deze weergave geblokkeerd')+(db&&dbReady?' · bewaard in je account':' · bewaard in deze browser')}
+function setMode(){const r=S.settings.mode==='real';document.body.classList.toggle('real',r);$('#mOef').setAttribute('aria-pressed',!r);$('#mReal').setAttribute('aria-pressed',r);$('#posT').textContent=r?'Echte posities':'Oefenportefeuille'}
+$('#mOef').addEventListener('click',()=>{S.settings.mode='oefen';save();renderAll()});
+$('#mReal').addEventListener('click',()=>{S.settings.mode='real';save();renderAll()});
+let posKey='';
+function buildPos(){const b=book(),r=S.settings.mode==='real';posKey=S.settings.mode+b.pos.map(x=>x.id+(x.part?1:0)).join();
+  const head='<thead><tr><th>Munt</th><th>Aantal</th><th>Aankoop</th><th>Nu</th><th>Resultaat</th><th>Doelkoers</th><th>Voortgang</th><th>Status</th><th>Actie</th></tr></thead>';
+  if(!b.pos.length){$('#tbl').innerHTML=head+`<tbody><tr><td colspan="9" class="empty">${r?'Nog geen echte posities. Leg hierboven een aankoop vast die je op Bitvavo hebt gedaan.':'Nog geen oefenposities. Koop hierboven of met de knop in het plan.'}</td></tr></tbody>`;return}
+  $('#tbl').innerHTML=head+'<tbody>'+b.pos.map(x=>`<tr data-id="${x.id}"><td><b>${x.sym}</b><small>${CM[x.sym].n}</small></td><td data-f="q"></td><td>${fp(x.buy)}</td><td data-f="n"></td><td data-f="pl"></td><td>${x.part?'<small>doel gehaald</small>':fp(tgtP(x))+'<small>+'+x.tgt+'% · '+x.split+'/'+(100-x.split)+'</small>'}</td><td><div class="prog"><i data-f="bar"></i></div><small data-f="pg"></small></td><td data-f="st"></td><td><div class="acts">${r
+   ?`<a class="btn" href="https://account.bitvavo.com/markets/${x.sym}-EUR" target="_blank" rel="noopener">Bitvavo</a><button data-a="reg">Verkoop registreren</button><button data-a="del" aria-label="Verwijder positie">Verwijder</button>`
+   :`${x.part?'':`<button data-a="sp">Verkoop ${x.split}%</button>`}<button data-a="all">Alles</button>`}</div></td></tr>`).join('')+'</tbody>'}
+function updPos(){const b=book();if(posKey!==S.settings.mode+b.pos.map(x=>x.id+(x.part?1:0)).join())buildPos();
+  for(const tr of document.querySelectorAll('#tbl tr[data-id]')){const x=b.pos.find(y=>y.id===tr.dataset.id);if(!x)continue;const p=P[x.sym]&&P[x.sym].p;if(!p)continue;
+    const val=x.qty*p,pl=val-x.cost,plp=pl/x.cost*100;const f=k=>tr.querySelector(`[data-f=${k}]`);
+    f('q').textContent=fq(x.qty);f('n').textContent=fp(p);f('pl').innerHTML='';const s1=document.createElement('span');s1.className=pl>=0?'up':'dn';s1.textContent=fe(pl);const s2=document.createElement('small');s2.textContent=pc(plp);f('pl').append(s1,s2);
+    let prog,lab,col;if(x.part){prog=0;lab=`rest ${fe(val)}`;col='var(--blue)'}else if(p>=x.buy){prog=Math.min(1,(p-x.buy)/(tgtP(x)-x.buy));lab=Math.round(prog*100)+'% naar doel';col='var(--green)'}else{prog=Math.min(1,(x.buy-p)/(x.buy-stopP(x)||1));lab=Math.round(prog*100)+'% naar stop';col='var(--red)'}
+    f('bar').style.width=(prog*100).toFixed(1)+'%';f('bar').style.background=col;f('pg').textContent=lab;
+    const st=f('st');let k,t;if(!x.part&&p>=tgtP(x)){k='verkoop';t=`Verkoop ${x.split}%`}else if(p<=stopP(x)){k='stop';t='Stop geraakt'}else if(x.part){k='loopt';t=`${100-x.split}% loopt gratis`}else{k='houd';t='Houden'}
+    if(st.dataset.k!==k+t){st.dataset.k=k+t;st.innerHTML=`<span class="badge ${k}"></span>`;st.firstChild.textContent=t}}
+  updSum()}
+function updSum(){const r=S.settings.mode==='real',b=book();let val=0,cost=0;for(const x of b.pos){const p=P[x.sym]&&P[x.sym].p;if(p)val+=x.qty*p;cost+=x.cost}const real=b.log.reduce((a,e)=>a+(+e.pl||0),0);
+  const cells=r?[['Ingelegd',fe(cost)],['Waarde nu',fe(val)],['Open resultaat',fe(val-cost),val-cost],['Gerealiseerde winst',fe(real),real]]
+   :[['Oefensaldo',fe(S.paper.cash)],['Waarde posities',fe(val)],['Totaal',fe(S.paper.cash+val)],['Resultaat',fe(S.paper.cash+val-S.paper.start)+' ('+pc((S.paper.cash+val)/S.paper.start*100-100)+')',S.paper.cash+val-S.paper.start]];
+  const el=$('#sum');if(el.children.length!==4)el.innerHTML='<div><small></small><b></b></div>'.repeat(4);
+  cells.forEach((c,i)=>{const d=el.children[i];d.firstChild.textContent=c[0];d.lastChild.textContent=c[1];d.lastChild.className=c.length>2?(c[2]>=0?'up':'dn'):''})}
+function renderLog(){const b=book(),h='<thead><tr><th>Tijd</th><th>Munt</th><th>Actie</th><th>Aantal</th><th>Koers</th><th>Bedrag</th><th>Winst</th></tr></thead>';
+  if(!b.log.length){$('#logT').innerHTML=h+'<tbody><tr><td colspan="7" class="empty">Nog geen transacties.</td></tr></tbody>';return}
+  $('#logT').innerHTML=h+'<tbody>'+b.log.slice(0,60).map(e=>{const D=new Date(+e.ts);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return`<tr><td>${D.getDate()} ${MON[D.getMonth()]} ${p2(D.getHours())}:${p2(D.getMinutes())}</td><td><b>${esc(e.sym)}</b></td><td>${esc(e.t)}</td><td>${fq(+e.qty)}</td><td>${fp(+e.p)}</td><td>${fe(+e.eur)}</td><td class="${+e.pl>0?'up':+e.pl<0?'dn':''}">${e.t==='Koop'?'':fe(+e.pl)}</td></tr>`}).join('')+'</tbody>'}
+function fillSel(el){const v=el.value;el.innerHTML=S.settings.favs.map(s=>`<option value="${s}">${s} · ${CM[s].n}</option>`).join('')+'<optgroup label="Overige">'+COINS.filter(c=>!S.settings.favs.includes(c[0])).map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('')+'</optgroup>';el.value=CM[v]?v:S.settings.sel}
+function updOInfo(){const s=$('#oSym').value,p=P[s]&&P[s].p,a=+$('#oAmt').value,st=S.settings;$('#oInfo').textContent=p&&a>0?`≈ ${fq(a*(1-FEE)/p)} ${s} à ${fp(p)} · doel ${fp(p*(1+st.target/100))} (+${st.target}%), daar verkoop je ${st.split}% · stop ${fp(p*(1-st.risk/100))}`:'Plan: +'+st.target+'% doel, '+st.split+'/'+(100-st.split)+', stop −'+st.risk+'%'}
+function updRInfo(){const s=$('#rSym').value,q=+$('#rQty').value,b=+$('#rBuy').value,st=S.settings;$('#rInfo').textContent=q>0&&b>0?`Inleg ${fe(q*b)} · doelkoers ${fp(b*(1+st.target/100))}: daar verkoop je ${fq(q*st.split/100)} ${s} (${st.split}%) · stop ${fp(b*(1-st.risk/100))}`:'Vul aantal en aankoopkoers in van je order op Bitvavo.';$('#rLink').href=`https://account.bitvavo.com/markets/${s}-EUR`}
+function renderAll(){setMode();setSrc();clean();
+  pStake.value=S.settings.stake;pT.value=S.settings.target;pS.value=S.settings.split;pR.value=S.settings.risk;$('#auto').checked=!!S.settings.auto;$('#oStart').value=S.paper.start;$('#spd').value=String(S.settings.speed);
+  if(!$('#oAmt').value)$('#oAmt').value=S.settings.stake;fillSel($('#oSym'));fillSel($('#rSym'));updOInfo();updRInfo();
+  updFavs();renderHead();renderPlan();posKey='';updPos();renderLog();draw()}
+
+/* ---------- formulieren ---------- */
+$('#fO').addEventListener('submit',e=>{e.preventDefault();buyPaper($('#oSym').value,$('#oAmt').value)});
+$('#oSym').addEventListener('change',updOInfo);$('#oAmt').addEventListener('input',updOInfo);
+$('#fR').addEventListener('submit',e=>{e.preventDefault();const s=$('#rSym').value,q=+$('#rQty').value,b=+$('#rBuy').value,st=S.settings;if(!(q>0&&b>0))return toast('Vul aantal en aankoopkoers in');
+  S.real.pos.push({id:id6(),sym:s,qty:q,buy:b,cost:q*b,tgt:st.target,split:st.split,risk:st.risk,ts:Date.now(),part:false});logIt(S.real,{sym:s,t:'Koop',qty:q,p:b,eur:q*b,pl:0});$('#rQty').value='';save();renderAll();toast(`Positie ${s} vastgelegd: doel ${fp(b*(1+st.target/100))}`)});
+for(const id of ['#rSym','#rQty','#rBuy'])$(id).addEventListener('input',updRInfo);
+$('#rSym').addEventListener('change',()=>{const s=$('#rSym').value;if(P[s])$('#rBuy').value=+P[s].p.toPrecision(8);updRInfo()});
+$('#auto').addEventListener('change',e=>{S.settings.auto=e.target.checked;save()});
+$('#spd').addEventListener('change',e=>{S.settings.speed=+e.target.value;save()});
+$('#oStart').addEventListener('change',e=>{const v=+e.target.value;if(v>=10){S.paper.start=v;save()}});
+let resetArm=0;$('#oReset').addEventListener('click',e=>{if(Date.now()-resetArm>4000){resetArm=Date.now();e.target.textContent='Zeker? Klik nogmaals';setTimeout(()=>e.target.textContent='Opnieuw beginnen',4000);return}
+  resetArm=0;e.target.textContent='Opnieuw beginnen';const st=+$('#oStart').value>=10?+$('#oStart').value:1000;S.paper={start:st,cash:st,pos:[],log:[]};save();renderAll();toast('Oefenportefeuille gereset op '+fe(st))});
+let regId=null;
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('tr').dataset.id,a=b.dataset.a;
+  if(a==='sp'){const x=S.paper.pos.find(y=>y.id===id);if(x)sellPaper(id,x.split/100,`Verkoop ${x.split}%`)}else if(a==='all')sellPaper(id,1,'Verkoop alles');
+  else if(a==='del'){if(b.dataset.arm){S.real.pos=S.real.pos.filter(y=>y.id!==id);save()}else{b.dataset.arm=1;b.textContent='Zeker?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Verwijder'},4000);return}}
+  else if(a==='reg'){const x=S.real.pos.find(y=>y.id===id);if(!x)return;regId=id;$('#sbT').textContent=`Verkoop ${x.sym} registreren`;$('#sbQ').value=+(x.part?x.qty:x.qty*x.split/100).toPrecision(6);$('#sbP').value=+(P[x.sym]?P[x.sym].p:tgtP(x)).toPrecision(8);$('#sellBox').hidden=false;$('#sellBox').scrollIntoView({behavior:'smooth',block:'center'});$('#sbQ').focus({preventScroll:true});return}
+  renderAll()});
+$('#sbX').addEventListener('click',()=>{$('#sellBox').hidden=true;regId=null});
+$('#sellBox').addEventListener('submit',e=>{e.preventDefault();const x=S.real.pos.find(y=>y.id===regId);const q=+$('#sbQ').value,p=+$('#sbP').value;if(!x||!(q>0&&p>0))return;const qq=Math.min(q,x.qty),frac=qq/x.qty,cp=x.cost*frac,eur=qq*p;
+  x.qty-=qq;x.cost-=cp;if(x.qty<=x.qty*1e-9||frac>=.999)S.real.pos=S.real.pos.filter(y=>y!==x);else x.part=true;logIt(S.real,{sym:x.sym,t:'Verkoop',qty:qq,p,eur,pl:eur-cp});$('#sellBox').hidden=true;regId=null;save();renderAll();toast(`Verkoop geregistreerd: ${eur-cp>=0?'winst':'verlies'} ${fe(Math.abs(eur-cp))}`,eur>cp)});
+
+/* ---------- favorieten kiezen ---------- */
+function openMod(){$('#ml').innerHTML=COINS.map(([s,n])=>`<label><input type="checkbox" value="${s}" ${S.settings.favs.includes(s)?'checked':''}> ${s} <span class="mute" style="font-weight:400">${n}</span></label>`).join('');cnt();$('#mod').hidden=false;$('#ml input').focus()}
+function cnt(){const c=[...document.querySelectorAll('#ml input:checked')];$('#mc').textContent=c.length;for(const i of document.querySelectorAll('#ml input'))i.disabled=!i.checked&&c.length>=10;$('#mOk').disabled=!c.length}
+$('#ml').addEventListener('change',cnt);
+$('#mX').addEventListener('click',()=>{$('#mod').hidden=true});
+$('#mod').addEventListener('keydown',e=>{if(e.key==='Escape')$('#mod').hidden=true});
+$('#mOk').addEventListener('click',()=>{const c=[...document.querySelectorAll('#ml input:checked')].map(i=>i.value);const keep=S.settings.favs.filter(s=>c.includes(s));S.settings.favs=keep.concat(c.filter(s=>!keep.includes(s))).slice(0,10);
+  if(!S.settings.favs.includes(S.settings.sel))S.settings.sel=S.settings.favs[0];$('#mod').hidden=true;save();buildFavs();renderAll();ensureView()});
+
+/* ---------- klok ---------- */
+let tc=0;
+async function pollSel(){if(!live)return;const s=S.settings.sel;if(!MK.has(s))return;try{const r=await rpc({action:'getTickerPrice',market:s+'-EUR'},3000);const p=+(r&&r.price);if(p>0){P[s]=P[s]||{o:p};P[s].p=p}}catch(e){}}
+function simTick(){const sp=S.settings.speed||1;for(const s of new Set([...S.settings.favs,S.settings.sel,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])){const q=P[s];if(!q)continue;q.p*=Math.exp(.0006*Math.sqrt(sp)*gs(tick$))}}
+async function tick(){if(!detected)return;tc++;
+  if(live){if(tc%2===0)pollSel();if(tc%10===0){rpc({action:'getTicker24h'},6000).then(r=>{if(Array.isArray(r))applyT(r)}).catch(()=>{})}sub();
+    const s=S.settings.sel,ages={min:3e4,uur:3e5,dag:18e5,full:36e5};for(const k in ages){const d=cache[s+'|'+k];if(d&&!d.fake&&Date.now()-d.at>ages[k])ensure(s,k,true).then(draw)}}
+  else simTick();
+  for(const s of new Set([...S.settings.favs,S.settings.sel]))if(P[s])bump(s,P[s].p);
+  autoRules();updFavs();renderHead();updPos();if(!pBuy.value)renderPlan();draw()}
+setInterval(tick,1000);
+
+/* ---------- start ---------- */
+loadLocal();buildTfs();buildFavs();renderAll();
+detect().then(()=>{setSrc();updFavs();renderAll();ensureView();const r=$('#rSym');if(P[r.value])$('#rBuy').value=+P[r.value].p.toPrecision(8);updRInfo()});
+initDb();
+}
+</script>
+</body>
+</html>
