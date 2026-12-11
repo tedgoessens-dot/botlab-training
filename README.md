@@ -121,6 +121,6 @@ Vervang `index.html` door een nieuwe versie. GitHub Pages zet de wijziging binne
 
 **Online openen:** https://tedgoessens-dot.github.io/botlab-training/cockpit/
 
-Een aparte app voor 10 favoriete coins met live koersen van Bitvavo (per seconde, minuut, uur, dag, week, maand, jaar en alles). Je kiest een winstpercentage en ziet meteen bij welke koers je verkoopt volgens de 20/80-regel: 80% verkopen bij het doel, 20% laten doorlopen (instelbaar). Met een oefenportefeuille en een overzicht voor echte posities. De app plaatst zelf geen orders: echte orders voer je uit op Bitvavo.
+Een aparte app voor 10 favoriete coins (waaronder Midnight/NIGHT) met live koersen van Bitvavo (per seconde, minuut, uur, dag, week, maand, jaar en alles). In de grafiek zoom je in met scrollen, knijpen of de +/− knoppen en schuif je door te slepen. Je kiest een winstpercentage en ziet meteen bij welke koers je verkoopt volgens de 20/80-regel: 80% verkopen bij het doel, 20% laten doorlopen (instelbaar). Met een oefenportefeuille en een overzicht voor echte posities. De app plaatst zelf geen orders: echte orders voer je uit op Bitvavo.
 
 Op de iPhone: open de link in Safari, tik op Deel en kies **Zet op beginscherm**.
