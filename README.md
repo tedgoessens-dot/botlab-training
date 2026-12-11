@@ -123,4 +123,6 @@ Vervang `index.html` door een nieuwe versie. GitHub Pages zet de wijziging binne
 
 Een aparte app voor 10 favoriete coins (waaronder Midnight/NIGHT) met live koersen van Bitvavo (per seconde, minuut, uur, dag, week, maand, jaar en alles). In de grafiek zoom je in met scrollen, knijpen of de +/− knoppen en schuif je door te slepen. Standaard toont de grafiek Heikin-Ashi; je kunt ook gewone candles of een lijn kiezen. Je kiest een winstpercentage en ziet meteen bij welke koers je verkoopt volgens de 20/80-regel: 80% verkopen bij het doel, 20% laten doorlopen (instelbaar). Met een oefenportefeuille en een overzicht voor echte posities. De app plaatst zelf geen orders: echte orders voer je uit op Bitvavo.
 
+De **adviesmeter** rekent 10 bekende handelsmethodes door (200-daags gemiddelde, Turtle, Darvas, RSI, MACD, Bollinger, Ichimoku, Triple Screen, Heikin-Ashi en je eigen steun/weerstand-regel) en toont per uur, dag, week, maand en jaar welk deel kopen, houden of verkopen zegt, met het gemiddelde in een meter. Dit zijn de methodes toegepast door de app, niet het persoonlijke advies van die traders.
+
 Op de iPhone: open de link in Safari, tik op Deel en kies **Zet op beginscherm**.
