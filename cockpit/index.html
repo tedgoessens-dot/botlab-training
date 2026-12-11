@@ -82,7 +82,7 @@ pre,.scroll{overflow-x:auto}
 .st i{width:26px;height:26px;margin-top:8px;border-radius:50%;background:var(--bg);border:5px solid var(--blue);transition:transform .15s}
 .st[aria-pressed=true]{color:var(--ink);font-weight:800}.st[aria-pressed=true] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--blue)}
 .cv{width:100%;height:clamp(290px,48vh,460px);display:block;touch-action:pan-y;cursor:crosshair}.cv:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 4px 4px}.zbar button{min-width:44px;font-size:20px;padding:0 10px}.zbar #zAll{font-size:15px}.zbar span{font-size:13px}.zh{margin-left:auto}@media(max-width:600px){.zh{display:none}}
+.zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 4px 4px}.zbar button{min-width:44px;font-size:20px;padding:0 10px}.zbar #zAll{font-size:15px}.zbar span{font-size:13px}.ct{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.ct button{border:0;border-radius:0;min-width:0;font-size:14px;padding:0 12px}.ct button[aria-pressed=true]{background:var(--blue);color:#fff}.zh{margin-left:auto}@media(max-width:600px){.zh{display:none}}
 </style>
 <section class="hero"><div class="w">
   <div class="card chart">
@@ -92,7 +92,7 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="metro" id="tfs" role="group" aria-label="Tijdschaal"></div>
     <canvas id="cv" class="cv" tabindex="0" aria-label="Koersgrafiek met candles, EMA 9/20/200, steun, weerstand, winstdoel en stop-loss. Plus en min zoomen, pijltjes schuiven, 0 toont alles."></canvas>
-    <div class="zbar"><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button><button id="zL" aria-label="Terug in de tijd">‹</button><button id="zR" aria-label="Vooruit in de tijd">›</button><button id="zAll">Alles tonen</button><span class="mute" id="zInfo">Alles in beeld</span><span class="mute zh">Scrollen of knijpen = zoomen · slepen = schuiven · dubbelklik = alles</span></div>
+    <div class="zbar"><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button><button id="zL" aria-label="Terug in de tijd">‹</button><button id="zR" aria-label="Vooruit in de tijd">›</button><button id="zAll">Alles tonen</button><div class="ct" role="group" aria-label="Grafiektype"><button data-ct="ha" aria-pressed="true">Heikin-Ashi</button><button data-ct="c" aria-pressed="false">Candles</button><button data-ct="l" aria-pressed="false">Lijn</button></div><span class="mute" id="zInfo">Alles in beeld</span><span class="mute zh">Scrollen of knijpen = zoomen · slepen = schuiven · dubbelklik = alles</span></div>
   </div>
 
 <style>
@@ -234,7 +234,7 @@ const CM=Object.fromEntries(COINS.map(c=>[c[0],{s:c[0],n:c[1],b:c[2]}]));
 const TFS=[['sec','Sec'],['min','Min'],['uur','Uur'],['dag','Dag'],['week','Week'],['maand','Maand'],['jaar','Jaar'],['alles','Alles']];
 const WSU='wss://ws.bitvavo.com/v2/',FEE=.0025,LS='cryptoCockpit.v1';
 const MK=new Set();
-const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
+const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1,ct:'ha'},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
 let S=JSON.parse(JSON.stringify(DEF)),live=false,detected=false,SRC='sim';
 const CGID={BTC:'bitcoin',ETH:'ethereum',NIGHT:'midnight-3',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',DOT:'polkadot',LINK:'chainlink',AVAX:'avalanche-2',LTC:'litecoin',BNB:'binancecoin',TRX:'tron',XLM:'stellar',ATOM:'cosmos',NEAR:'near',UNI:'uniswap',AAVE:'aave',ARB:'arbitrum',OP:'optimism',SUI:'sui',PEPE:'pepe',SHIB:'shiba-inu',HBAR:'hedera-hashgraph',ICP:'internet-computer',FET:'fetch-ai',INJ:'injective-protocol',ALGO:'algorand',XTZ:'tezos',POL:'polygon-ecosystem-token',TON:'the-open-network'};
 const CGINV=Object.fromEntries(Object.entries(CGID).map(([k,v])=>[v,k]));
@@ -256,7 +256,7 @@ const stopP=x=>x.part?x.buy:x.buy*(1-x.risk/100);
 /* ---------- opslag ---------- */
 function clean(){const st=S.settings;st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(s=>CM[s]).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10);if(!st.favs.length)st.favs=DEF.settings.favs.slice();
   if(!st.night){st.night=1;if(!st.favs.includes('NIGHT')){if(st.favs.length>=10)st.favs.pop();st.favs.splice(Math.min(2,st.favs.length),0,'NIGHT')}}
-  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';
+  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';if(!['c','ha','l'].includes(st.ct))st.ct='ha';
   for(const k of ['stake','target','split','risk','speed']){st[k]=+st[k];if(!isFinite(st[k])||st[k]<=0)st[k]=DEF.settings[k]}
   for(const b of [S.paper,S.real]){b.pos=(Array.isArray(b.pos)?b.pos:[]).filter(x=>x&&CM[x.sym]&&+x.qty>0&&+x.buy>0).map(x=>({...x,qty:+x.qty,buy:+x.buy,cost:+x.cost||x.qty*x.buy,tgt:+x.tgt||20,split:+x.split||80,risk:+x.risk||5}));b.log=Array.isArray(b.log)?b.log.filter(x=>x&&CM[x.sym]).slice(0,200):[]}
   S.paper.cash=+S.paper.cash;if(!isFinite(S.paper.cash))S.paper.cash=S.paper.start=1000}
@@ -366,15 +366,16 @@ const p2=n=>String(n).padStart(2,'0');
 function tl(t,tf,full){const D=new Date(t),hm=p2(D.getHours())+':'+p2(D.getMinutes()),dm=D.getDate()+' '+MON[D.getMonth()],my=MON[D.getMonth()]+' '+String(D.getFullYear()).slice(2);
   if(full)return tf==='jaar'?String(D.getFullYear()):tf==='maand'?MON[D.getMonth()]+' '+D.getFullYear():['sec','min','uur'].includes(tf)?dm+' '+hm+(tf==='sec'?':'+p2(D.getSeconds()):''):(tf==='week'?'week van ':'')+dm+' '+D.getFullYear();
   return tf==='sec'?hm+':'+p2(D.getSeconds()):tf==='min'?hm:tf==='uur'?dm+' '+p2(D.getHours())+'u':tf==='dag'?dm:tf==='jaar'?String(D.getFullYear()):tf==='week'?dm+' '+String(D.getFullYear()).slice(2):my}
-function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf);const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
+function heikin(a){const out=[];let po=0,pc=0;a.forEach((z,i)=>{const c=(z.o+z.h+z.l+z.c)/4,o=i?(po+pc)/2:(z.o+z.c)/2;out.push({t:z.t,o,h:Math.max(z.h,o,c),l:Math.min(z.l,o,c),c});po=o;pc=c});return out}
+function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf),ct=S.settings.ct;const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const ink=cssv('--ink')||'#0e1116',mute=cssv('--mute')||'#59626e',line=cssv('--line')||'#e2e6eb',bg=cssv('--card')||'#f4f6f9';
   g.font='600 12px Figtree,system-ui,sans-serif';g.textBaseline='alphabetic';
   if(!full||full.length<2){g.fillStyle=mute;g.font='600 15px Figtree,system-ui,sans-serif';g.fillText(tf==='sec'&&SRC!=='sim'?(SRC==='cg'?'Koersupdates worden verzameld (elke ±30 sec)…':'Seconden worden live verzameld…'):'Koersen laden…',12,34);G=null;return}
-  const N=full.length,mn=Math.min(8,N),vn=Math.max(mn,Math.min(N,Z.n||N)),off=Math.max(0,Math.min(N-vn,Z.off)),s0=N-off-vn;Z.n=vn>=N?0:vn;Z.off=off;const d=full.slice(s0,s0+vn);
+  const N=full.length,mn=Math.min(8,N),vn=Math.max(mn,Math.min(N,Z.n||N)),off=Math.max(0,Math.min(N-vn,Z.off)),s0=N-off-vn;Z.n=vn>=N?0:vn;Z.off=off;const d=full.slice(s0,s0+vn),dd=ct==='ha'?heikin(full).slice(s0,s0+vn):d;
   const L=6,R=74,T=16,B=26,cw=W-L-R,ch=H-T-B,n=d.length;
-  let lo=Infinity,hi=-Infinity;for(const z of d){if(z.l<lo)lo=z.l;if(z.h>hi)hi=z.h}
+  let lo=Infinity,hi=-Infinity;for(const z of (ct==='l'?d:dd)){if(z.l<lo)lo=z.l;if(z.h>hi)hi=z.h}
   const lines=[],mine=book().pos.filter(x=>x.sym===sym);
   for(const x of mine){lines.push([x.buy,ink,'Aankoop',[2,3]]);if(!x.part)lines.push([tgtP(x),'#00a05a','Doel +'+x.tgt+'%',[7,4]]);lines.push([stopP(x),'#e6261f',x.part?'Stop op aankoop':'Stop −'+x.risk+'%',[2,4]])}
   if(!mine.length){const pl=plan();if(pl.buy){lines.push([pl.tp,'#00a05a','Doel +'+S.settings.target+'%',[7,4]]);lines.push([pl.stop,'#e6261f','Stop −'+S.settings.risk+'%',[2,4]])}}
@@ -385,17 +386,17 @@ function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf);cons
   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(short(v),L+cw+6,yy+4)}
   g.textAlign='center';const ticks=W<500?3:5;for(let i=0;i<ticks;i++){const k=Math.round((n-1)*(i+.5)/ticks);g.fillText(tl(d[k].t,tf),x(k),H-8)}
   const b0=sr(full),b=b0&&b0.from-s0<n-1?{...b0,from:b0.from-s0}:null;if(b&&tf!=='alles'){g.setLineDash([3,4]);g.strokeStyle=mute;g.fillStyle=mute;g.textAlign='left';for(const [v,lab] of [[b.sup,'Steun'],[b.res,'Weerstand']]){const yy=y(v),x0=x(Math.max(0,b.from));g.beginPath();g.moveTo(x0,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(lab,x0+2,v===b.sup?yy+14:yy-5)}g.setLineDash([])}
-  const asLine=n>240||(tf==='alles'&&n>120);
+  const asLine=ct==='l'||n>(ct==='ha'?400:240)||(ct==='c'&&tf==='alles'&&n>120);
   if(asLine){g.beginPath();d.forEach((z,i)=>i?g.lineTo(x(i),y(z.c)):g.moveTo(x(i),y(z.c)));g.strokeStyle='#0a5cff';g.lineWidth=2;g.stroke();g.lineTo(x(n-1),T+ch);g.lineTo(x(0),T+ch);g.closePath();const gr=g.createLinearGradient(0,T,0,T+ch);gr.addColorStop(0,'rgba(10,92,255,.28)');gr.addColorStop(1,'rgba(10,92,255,0)');g.fillStyle=gr;g.fill()}
-  else{const w2=Math.max(1,bw*.66);for(let i=0;i<n;i++){const z=d[i],up=z.c>=z.o;g.strokeStyle=g.fillStyle=up?'#00a05a':'#e6261f';const xx=Math.round(x(i))+.5;g.lineWidth=1;g.beginPath();g.moveTo(xx,y(z.h));g.lineTo(xx,y(z.l));g.stroke();const yo=y(z.o),yc=y(z.c);g.fillRect(x(i)-w2/2,Math.min(yo,yc),w2,Math.max(1,Math.abs(yc-yo)))}}
+  else{const w2=Math.max(1,bw*.66);for(let i=0;i<n;i++){const z=dd[i],up=z.c>=z.o;g.strokeStyle=g.fillStyle=up?'#00a05a':'#e6261f';const xx=Math.round(x(i))+.5;g.lineWidth=1;g.beginPath();g.moveTo(xx,y(z.h));g.lineTo(xx,y(z.l));g.stroke();const yo=y(z.o),yc=y(z.c);g.fillRect(x(i)-w2/2,Math.min(yo,yc),w2,Math.max(1,Math.abs(yc-yo)))}}
   const c=d.map(z=>z.c),cf=full.map(z=>z.c);g.textAlign='right';let ly=[];
   for(const [nn,col] of [[9,'#0a5cff'],[20,'#ffb400'],[200,mute]]){if(nn===200&&cf.length<210)continue;if(asLine&&nn===9)continue;const e=ema(cf,nn).slice(s0,s0+vn);g.beginPath();e.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=col;g.lineWidth=nn===200?1.6:1.8;g.stroke();
     let yy=y(e[n-1])-6;for(const o of ly)if(Math.abs(o-yy)<13)yy=o-13;ly.push(yy);g.fillStyle=col;g.fillText('EMA '+nn,L+cw-4,yy)}
   g.textAlign='left';for(const [v,col,lab,dash] of lines){if(v<lo||v>hi)continue;const yy=Math.round(y(v))+.5;g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.setLineDash([]);
     const t=lab+' '+fp(v),tw=g.measureText(t).width+10;g.fillStyle=bg;g.fillRect(L+4,yy-17,tw,15);g.fillStyle=col;g.fillText(t,L+9,yy-6)}
   const p=c[n-1],yy=y(p);g.fillStyle='#0a5cff';g.fillRect(L+cw+1,yy-11,R-1,22);g.fillStyle='#fff';g.font='800 12px Figtree,system-ui,sans-serif';g.fillText(short(p),L+cw+6,yy+4);
-  if(hover>=0&&hover<n){const z=d[hover],xx=Math.round(x(hover))+.5;g.strokeStyle=ink;g.globalAlpha=.4;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,T+ch);g.stroke();g.globalAlpha=1;
-    const t1=tl(z.t,tf,1),t2=`O ${short(z.o)}  H ${short(z.h)}  L ${short(z.l)}  S ${short(z.c)}`;g.font='600 12px Figtree,system-ui,sans-serif';const tw=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
+  if(hover>=0&&hover<n){const z=ct==='ha'?dd[hover]:d[hover],xx=Math.round(x(hover))+.5;g.strokeStyle=ink;g.globalAlpha=.4;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,T+ch);g.stroke();g.globalAlpha=1;
+    const t1=tl(z.t,tf,1)+(ct==='ha'?' · Heikin-Ashi':''),t2=`O ${short(z.o)}  H ${short(z.h)}  L ${short(z.l)}  S ${short(z.c)}`;g.font='600 12px Figtree,system-ui,sans-serif';const tw=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
     const bx=Math.min(Math.max(L,xx-tw/2),L+cw-tw);g.fillStyle=ink;g.fillRect(bx,T,tw,38);g.fillStyle=cssv('--bg')||'#fff';g.fillText(t1,bx+8,T+15);g.fillText(t2,bx+8,T+31)}zl()}
 let Z={n:0,off:0};const ptr=new Map();let drag=null,pinch=null,lastTap=0;
 function zl(){const el=$('#zInfo');if(el)el.textContent=G&&G.vn<G.N?`${G.vn} van ${G.N} candles in beeld`:'Alles in beeld'}
@@ -418,6 +419,8 @@ cv.addEventListener('dblclick',zreset);
 cv.addEventListener('keydown',e=>{const k=e.key,st=Math.max(1,(G?G.vn:10)*.15);if(k==='+'||k==='=')zoomAt(1/1.4);else if(k==='-'||k==='_')zoomAt(1.4);else if(k==='ArrowLeft')panBy(-st);else if(k==='ArrowRight')panBy(st);else if(k==='0')zreset();else return;e.preventDefault()});
 $('#zIn').addEventListener('click',()=>zoomAt(1/1.4));$('#zOut').addEventListener('click',()=>zoomAt(1.4));
 $('#zL').addEventListener('click',()=>panBy(-Math.max(1,(G?G.vn:10)*.25)));$('#zR').addEventListener('click',()=>panBy(Math.max(1,(G?G.vn:10)*.25)));$('#zAll').addEventListener('click',zreset);
+function setCt(){for(const b of document.querySelectorAll('.ct button'))b.setAttribute('aria-pressed',b.dataset.ct===S.settings.ct)}
+document.querySelector('.ct').addEventListener('click',e=>{const b=e.target.closest('button[data-ct]');if(!b)return;S.settings.ct=b.dataset.ct;save();setCt();hover=-1;draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
 
 /* ---------- plan & 20/80 ---------- */
@@ -502,7 +505,7 @@ function renderLog(){const b=book(),h='<thead><tr><th>Tijd</th><th>Munt</th><th>
 function fillSel(el){const v=el.value;el.innerHTML=S.settings.favs.map(s=>`<option value="${s}">${s} · ${CM[s].n}</option>`).join('')+'<optgroup label="Overige">'+COINS.filter(c=>!S.settings.favs.includes(c[0])).map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('')+'</optgroup>';el.value=CM[v]?v:S.settings.sel}
 function updOInfo(){const s=$('#oSym').value,p=P[s]&&P[s].p,a=+$('#oAmt').value,st=S.settings;$('#oInfo').textContent=p&&a>0?`≈ ${fq(a*(1-FEE)/p)} ${s} à ${fp(p)} · doel ${fp(p*(1+st.target/100))} (+${st.target}%), daar verkoop je ${st.split}% · stop ${fp(p*(1-st.risk/100))}`:'Plan: +'+st.target+'% doel, '+st.split+'/'+(100-st.split)+', stop −'+st.risk+'%'}
 function updRInfo(){const s=$('#rSym').value,q=+$('#rQty').value,b=+$('#rBuy').value,st=S.settings;$('#rInfo').textContent=q>0&&b>0?`Inleg ${fe(q*b)} · doelkoers ${fp(b*(1+st.target/100))}: daar verkoop je ${fq(q*st.split/100)} ${s} (${st.split}%) · stop ${fp(b*(1-st.risk/100))}`:'Vul aantal en aankoopkoers in van je order op Bitvavo.';$('#rLink').href=`https://account.bitvavo.com/markets/${s}-EUR`}
-function renderAll(){setMode();setSrc();clean();
+function renderAll(){setMode();setSrc();clean();setCt();
   pStake.value=S.settings.stake;pT.value=S.settings.target;pS.value=S.settings.split;pR.value=S.settings.risk;$('#auto').checked=!!S.settings.auto;$('#oStart').value=S.paper.start;$('#spd').value=String(S.settings.speed);
   if(!$('#oAmt').value)$('#oAmt').value=S.settings.stake;fillSel($('#oSym'));fillSel($('#rSym'));updOInfo();updRInfo();
   updFavs();renderHead();renderPlan();posKey='';updPos();renderLog();draw()}
