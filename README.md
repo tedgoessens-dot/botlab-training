@@ -126,3 +126,5 @@ Een aparte app voor 10 favoriete coins (waaronder Midnight/NIGHT) met live koers
 De **adviesmeter** rekent 10 bekende handelsmethodes door (200-daags gemiddelde, Turtle, Darvas, RSI, MACD, Bollinger, Ichimoku, Triple Screen, Heikin-Ashi en je eigen steun/weerstand-regel) en toont per uur, dag, week, maand en jaar welk deel kopen, houden of verkopen zegt, met het gemiddelde in een meter. Dit zijn de methodes toegepast door de app, niet het persoonlijke advies van die traders.
 
 Op de iPhone: open de link in Safari, tik op Deel en kies **Zet op beginscherm**.
+
+Op je laptop (Windows of Mac): open de link in Chrome of Edge en klik op **Installeer als app** bovenaan in de cockpit, of op het installeer-icoon rechts in de adresbalk. De cockpit opent dan in een eigen venster met realtime koersen van Bitvavo. Op een Mac met Safari: Archief → Voeg toe aan Dock.

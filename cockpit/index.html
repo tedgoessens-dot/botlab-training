@@ -46,12 +46,13 @@ pre,.scroll{overflow-x:auto}
 .seg button{border:0;background:transparent;color:#fff}
 .seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
 .seg #mReal[aria-pressed=true]{background:var(--red);color:#fff}
+.inst{background:#fff;color:var(--blue);border-color:#fff}.inst[hidden]{display:none}.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .banner{display:none;background:var(--red);color:#fff;font-weight:600;font-size:15px}
 .banner .w{padding-block:9px}body.real .banner{display:block}
 </style>
 <header class="top"><div class="w">
   <div><h1 class="brand">Crypto Cockpit</h1><div class="src" id="src">Verbinden met de koersen…</div></div>
-  <div class="seg" role="group" aria-label="Modus"><button id="mOef" aria-pressed="true">Oefenen</button><button id="mReal" aria-pressed="false">Echt geld</button></div>
+  <div class="hd"><button class="inst" id="inst" hidden>Installeer als app</button><div class="seg" role="group" aria-label="Modus"><button id="mOef" aria-pressed="true">Oefenen</button><button id="mReal" aria-pressed="false">Echt geld</button></div></div>
 </div></header>
 <div class="banner"><div class="w">Echt geld: deze app plaatst zelf geen orders. Jij voert elke order uit op Bitvavo; hier volg je je posities, winstdoelen en de 20/80-verdeling.</div></div>
 
@@ -633,6 +634,13 @@ async function tick(){if(!detected)return;tc++;
   if(SRC!=='cg')for(const s of new Set([...S.settings.favs,S.settings.sel]))if(P[s])bump(s,P[s].p);
   chkUpd();renderUpd();autoRules();updFavs();renderHead();updPos();if(tc%5===0)renderMeter();if(!pBuy.value)renderPlan();draw()}
 setInterval(tick,1000);
+
+/* ---------- installeren als app (laptop en telefoon) ---------- */
+let instEv=null;
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false});
+window.addEventListener('appinstalled',()=>{instEv=null;$('#inst').hidden=true;toast('Crypto Cockpit is geïnstalleerd als app',1)});
+$('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#inst').hidden=true});
 
 /* ---------- start ---------- */
 loadLocal();buildTfs();buildFavs();renderAll();
