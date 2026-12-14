@@ -27,3 +27,8 @@ botlab_belasting.json
 botlab_sessies.json
 *.tmp
 __pycache__/
+
+# Bot-brug: voorbeeldinstellingen wel, geheimen en logboek niet
+!bridge/.env.voorbeeld
+bridge/.token
+bridge/orders.json

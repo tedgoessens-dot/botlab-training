@@ -135,4 +135,6 @@ Bij elk openen toont de app een **koersoverzicht** van je favorieten (koers, 24 
 
 **Dashboard echt geld:** in de stand Echt geld opent een futuristisch dashboard met negen panelen die je elk schermvullend kunt inzoomen: je echte portefeuille, je testpot van €50 (tot 31 december 2026), een live arena waarin de vijf bots in de schaduw handelen op de live koers, de dagkoers met Heikin-Ashi en RSI, je weekplan, de adviesmeter, de Botlab-ranglijst, de zes factoren, je echte posities, koersalarmen, Bitvavo-status en sentiment. Met *Klassieke weergave* ga je terug naar de gewone cockpit.
 
+**Handelen via bot (Bitvavo API):** met de bot-brug in de map [`bridge`](bridge/LEESMIJ.md) kan de cockpit op je eigen pc echte orders plaatsen via de officiële Bitvavo API: alle euromarkten, kopen en verkopen, met teststand, budgetgrens (€50), maximum per order, einddatum en een bevestiging per order. Je API-sleutel blijft op je pc.
+
 Op je laptop (Windows of Mac): open de link in Chrome of Edge en klik op **Installeer als app** bovenaan in de cockpit, of op het installeer-icoon rechts in de adresbalk. De cockpit opent dan in een eigen venster met realtime koersen van Bitvavo. Op een Mac met Safari: Archief → Voeg toe aan Dock.

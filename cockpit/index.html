@@ -81,7 +81,13 @@ body.dashv .top{background:#04060c;border-bottom:1px solid rgba(90,140,255,.2)}b
 .dfeed{display:grid;gap:4px;font-size:13px}.dfeed div{display:grid;grid-template-columns:70px 92px minmax(0,1fr) auto;gap:8px;padding:5px 8px;border-radius:8px;background:rgba(90,140,255,.06)}
 .drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.dbar{grid-column:span 2;height:8px;border-radius:4px;background:rgba(90,140,255,.12)}.dbar i{display:block;height:8px;border-radius:4px;transition:width .9s ease}
 .dal{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;font-size:14px}
-#dCv{width:100%;height:340px;display:block}.dp.zoom #dCv{height:calc(100vh - 170px)}
+#dCv{width:100%;height:340px;display:block}.s12{grid-column:span 12}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:1000px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.dsh label{display:grid;gap:4px;font-size:13px;color:#8a97b2;font-weight:600}.dsh input,.dsh select{background:#0a0f1c;border:1px solid rgba(90,140,255,.3);color:#e8f0ff;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;width:100%}
+.seg2{display:flex;border:1px solid rgba(90,140,255,.3);border-radius:12px;overflow:hidden}.seg2 button{flex:1;border:0;border-radius:0;background:transparent;color:#cfe3ff;min-height:44px;font-weight:700}.seg2 button[aria-pressed=true].k{background:#ff4d5e;color:#fff}.seg2 button[aria-pressed=true].v{background:#22e39a;color:#04140c}
+.mbadge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}.mbadge.test{background:#ffb020;color:#1a1300}.mbadge.live{background:#ff4d5e;color:#fff}.mbadge.uit{background:#2a313c;color:#9aa4b2}
+.olist{display:grid;gap:4px;font-size:13px}.olist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(90,140,255,.06)}
+#ordM .box{background:#0d1321;color:#e8f0ff;border:1px solid rgba(90,140,255,.35)}#ordM dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}#ordM dt{color:#8a97b2}#ordM dd{margin:0;font-weight:700;text-align:right}.dp.zoom #dCv{height:calc(100vh - 170px)}
 @media(max-width:600px){.dfeed div{grid-template-columns:60px 80px minmax(0,1fr)}.dfeed div span:last-child{display:none}}
 </style>
 <section class="dsh" id="dash" aria-label="Dashboard echt geld"><div class="dw">
@@ -115,6 +121,24 @@ body.dashv .top{background:#04060c;border-bottom:1px solid rgba(90,140,255,.2)}b
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px"><div style="padding:10px;border-radius:12px;border:1px solid rgba(90,140,255,.18)"><div class="mu">Kosten per aankoop</div><div class="dm" style="font-size:18px;font-weight:700">0,25%</div></div><div style="padding:10px;border-radius:12px;border:1px solid rgba(90,140,255,.18)"><div class="mu">Minimum per order</div><div class="dm" style="font-size:18px;font-weight:700">€ 5</div></div></div>
       <div style="font-size:13px;color:#b9c6e0">Orders plaats je zelf op Bitvavo; de cockpit adviseert en houdt bij.</div></div>
     <div class="dp s4"><div class="dh"><h2>Sentiment</h2><span id="dFgS">Fear &amp; Greed</span><button class="zb" data-z aria-label="Paneel in- of uitzoomen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9 7M2 14l5-5"/></svg></button></div><div style="display:flex;align-items:center;gap:18px"><div class="dm" id="dFg" style="font-size:52px;font-weight:700;color:#ffb020">–</div><div><div id="dFgT" style="font-size:19px;font-weight:700"></div><div class="mu" id="dFgN" style="font-size:13px"></div></div></div><div style="height:10px;border-radius:5px;background:rgba(90,140,255,.12)"><i id="dFgB" style="display:block;height:10px;border-radius:5px;background:#ffb020;width:0"></i></div></div>
+    <div class="dp s12" id="dBrug"><div class="dh"><h2>Handelen via bot</h2><span id="brS">Bitvavo API via je eigen pc</span><button class="zb" data-z aria-label="Paneel in- of uitzoomen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9 7M2 14l5-5"/></svg></button></div>
+      <div class="bgrid">
+        <div style="display:grid;gap:10px;align-content:start">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><i class="lv off" id="brL"></i><b id="brT">Niet gekoppeld</b><span class="mbadge uit" id="brM">–</span></div>
+          <div class="mu" style="font-size:13px" id="brI">Start de bot-brug op je pc en vul hieronder het adres en de toegangscode in die het venster toont.</div>
+          <div class="dbar" style="height:10px;grid-column:auto"><i id="brB" style="width:0;height:10px;background:#ff4d5e"></i></div>
+          <div class="mu dm" style="font-size:12px" id="brBt"></div>
+          <form id="brF" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><label>Adres bot-brug<input id="brU" inputmode="url" autocomplete="off" spellcheck="false"></label><label>Toegangscode<input id="brK" type="password" autocomplete="off" spellcheck="false"></label><button class="cta gh" type="submit" style="grid-column:1/-1">Koppelen en testen</button></form>
+        </div>
+        <form id="brO" style="display:grid;gap:10px;align-content:start">
+          <label>Munt (alle euromarkten op Bitvavo)<select id="brC"></select></label>
+          <div class="seg2" role="group" aria-label="Kopen of verkopen"><button type="button" class="k" data-s="buy" aria-pressed="true">Kopen</button><button type="button" class="v" data-s="sell" aria-pressed="false">Verkopen</button></div>
+          <label id="brAl">Bedrag (€)<input id="brA" type="number" inputmode="decimal" min="5" step="any"></label>
+          <div class="mu dm" style="font-size:12px" id="brAi"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="cta" type="submit" id="brGo">Order bekijken</button><button class="cta gh" type="button" id="brWk" hidden>Weekplan uitvoeren</button></div>
+        </form>
+        <div style="display:grid;gap:10px;align-content:start"><b style="font-size:14px">Saldo op Bitvavo</b><div class="olist dm" id="brBal"><div><span class="mu" style="grid-column:1/-1">–</span></div></div><b style="font-size:14px">Laatste orders via de brug</b><div class="olist dm" id="brOrd"><div><span class="mu" style="grid-column:1/-1">–</span></div></div></div>
+      </div></div>
   </div>
   <p class="mu" style="font-size:12px;margin:18px 0 0">Geen financieel advies. De bots handelen alleen in de schaduw; echte aankopen doe je zelf op Bitvavo en leg je hier vast.</p>
 </div><button id="dBack" hidden aria-label="Uitzoomen"></button></section>
@@ -435,6 +459,11 @@ td small{display:block;color:var(--mute);font-size:13px}
   <label class="auto" style="font-weight:600"><input type="checkbox" id="bOpen2"> Elke keer tonen bij openen</label>
   <div class="acts"><button class="pri" id="bGo">Naar de cockpit</button></div>
 </div></div>
+<div id="ordM" class="mod" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="oH">
+  <h2 id="oH">Order bevestigen</h2><div id="oW" style="font-weight:700;border-radius:10px;padding:10px 12px"></div>
+  <dl class="num" id="oD"></dl><div class="mu" id="oN" style="font-size:13px;color:#8a97b2"></div>
+  <div class="acts"><button class="pri" id="oOk">Plaats order</button><button id="oX">Annuleren</button></div>
+</div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -751,7 +780,7 @@ function renderHead(){const sym=S.settings.sel,q=P[sym],c=CM[sym];{const tf=S.se
 function setSrc(){const tm=cgAt?' · '+p2(new Date(cgAt).getHours())+':'+p2(new Date(cgAt).getMinutes())+':'+p2(new Date(cgAt).getSeconds()):'';$('#src').textContent=(!detected?'Verbinden met de koersen…':SRC==='bv'?(ws&&ws.readyState===1?'Live koersen van Bitvavo in euro':'Live verbinding herstellen…'):SRC==='cg'?'Echte koersen via CoinGecko'+(fxEst?', euro geschat':' in euro')+', elke 30 sec bijgewerkt'+tm:mcp?'Echte koersen laden via CoinGecko…':'Simulatie met voorbeeldkoersen: live koersen worden in deze weergave geblokkeerd')+(cgErr?' · '+cgErr:'')+(db&&dbReady?' · bewaard in je account':' · bewaard in deze browser')}
 function setMode(){const r=S.settings.mode==='real';document.body.classList.toggle('real',r);const dv=r&&S.settings.dash!==false;document.body.classList.toggle('dashv',dv);const dsw=$('#dsw');if(dsw){dsw.hidden=!r;dsw.textContent=dv?'Klassieke weergave':'Dashboard'}$('#mOef').setAttribute('aria-pressed',!r);$('#mReal').setAttribute('aria-pressed',r);$('#posT').textContent=r?'Echte posities':'Oefenportefeuille'}
 $('#mOef').addEventListener('click',()=>{S.settings.mode='oefen';save();renderAll()});
-$('#mReal').addEventListener('click',()=>{S.settings.mode='real';save();renderAll();setTimeout(()=>{if(dashOn()){renderDashLive();renderDashSlow()}},30)});
+$('#mReal').addEventListener('click',()=>{S.settings.mode='real';save();renderAll();setTimeout(()=>{if(dashOn()){renderDashLive();renderDashSlow();brugRefresh()}},30)});
 let posKey='';
 function buildPos(){const b=book(),r=S.settings.mode==='real';posKey=S.settings.mode+b.pos.map(x=>x.id+(x.part?1:0)).join();
   const head='<thead><tr><th>Munt</th><th>Aantal</th><th>Aankoop</th><th>Nu</th><th>Resultaat</th><th>Doelkoers</th><th>Voortgang</th><th>Status</th><th>Actie</th></tr></thead>';
@@ -1087,7 +1116,53 @@ new ResizeObserver(()=>drawDash()).observe(dcv);
 document.getElementById('dash').addEventListener('click',e=>{const zb=e.target.closest('[data-z]');if(zb){const p=zb.closest('.dp'),on=!p.classList.contains('zoom');document.querySelectorAll('.dp.zoom').forEach(x=>x.classList.remove('zoom'));if(on)p.classList.add('zoom');$('#dBack').hidden=!on;setTimeout(drawDash,50);return}if(e.target.id==='dBack'){document.querySelectorAll('.dp.zoom').forEach(x=>x.classList.remove('zoom'));$('#dBack').hidden=true;setTimeout(drawDash,50)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dBack').hidden){document.querySelectorAll('.dp.zoom').forEach(x=>x.classList.remove('zoom'));$('#dBack').hidden=true;setTimeout(drawDash,50)}});
 $('#dPr').addEventListener('click',()=>{S.settings.dash=false;save();renderAll();$('#bRec').click()});
-$('#dsw').addEventListener('click',()=>{S.settings.dash=!S.settings.dash;save();renderAll();if(dashOn()){renderDashLive();renderDashSlow()}window.scrollTo({top:0})});
+$('#dsw').addEventListener('click',()=>{S.settings.dash=!S.settings.dash;save();renderAll();if(dashOn()){renderDashLive();renderDashSlow();brugRefresh()}window.scrollTo({top:0})});
+
+/* ---------- Bot-brug: handelen via de Bitvavo API op je eigen pc ---------- */
+const LSB='cryptoCockpit.brug';let BRC={url:'http://127.0.0.1:8787',token:''};try{Object.assign(BRC,JSON.parse(localStorage.getItem(LSB)||'{}'))}catch(e){}
+const BR={st:null,mk:null,bal:null,ord:[],err:'',side:'buy',busy:false};
+async function brug(p,body,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(BRC.url.replace(/\/+$/,'')+'/api'+p,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','X-Brug-Token':BRC.token},body:body?JSON.stringify(body):undefined,signal:c.signal});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error(j.error||('HTTP '+r.status));return j}finally{clearTimeout(t)}}
+async function brugRefresh(){if(BR.busy)return;if(inFrame){BR.err='Handelen via de bot werkt in de app op je laptop, waar de bot-brug draait. Claude laat geen verbinding met je pc toe.';renderBrug();return}
+  if(!BRC.token){BR.err='';BR.st=null;renderBrug();return}BR.busy=true;
+  try{BR.st=await brug('/status');BR.err='';try{BR.bal=await brug('/balance')}catch(e){BR.bal=null}if(!BR.mk){try{BR.mk=await brug('/markets')}catch(e){}}try{BR.ord=await brug('/orders')}catch(e){}}
+  catch(e){BR.st=null;BR.err=e.name==='AbortError'||/Failed to fetch|NetworkError|Load failed/i.test(e.message)?'De bot-brug is niet bereikbaar. Draait start-brug.bat op deze pc?':e.message}finally{BR.busy=false}renderBrug()}
+function renderBrug(){if(!$('#dBrug'))return;const st=BR.st,ok=!!st;$('#brL').className='lv'+(ok&&st.mode!=='uit'?'':' off');
+  $('#brT').textContent=ok?(st.keyOk?'Gekoppeld met je Bitvavo-account':st.keySet?'Brug draait, maar Bitvavo weigert de sleutel':'Brug draait, nog zonder API-sleutel'):'Niet gekoppeld';
+  const m=$('#brM');m.className='mbadge '+(ok?st.mode:'uit');m.textContent=ok?(st.mode==='live'?'LIVE · echt geld':st.mode==='test'?'TEST · gesimuleerd':'UIT'):'–';
+  $('#brI').textContent=BR.err||(ok?(st.keyOk?`${st.markets==='ALL'?'Alle euromarkten':st.markets} · max ${fe(st.maxOrder)} per aankoop · orders tot en met ${st.end}`:st.keyErr||'Vul in .env je API-sleutel en -geheim in en start de brug opnieuw.'):'Start de bot-brug op je pc en vul hieronder het adres en de toegangscode in die het venster toont.');
+  $('#brB').style.width=ok?Math.min(100,st.spent/st.budget*100).toFixed(1)+'%':'0';$('#brBt').textContent=ok?`${fe(st.spent)} van ${fe(st.budget)} gebruikt vanaf ${st.from} · ${fe(st.remaining)} over (${st.mode})`:'';
+  $('#brF').hidden=ok&&st.keyOk&&!BR.showCfg;$('#brU').value=BRC.url;if(document.activeElement!==$('#brK'))$('#brK').value=BRC.token;
+  const sel=$('#brC'),cur=sel.value||(S.settings.bot.sym+'-EUR');const list=BR.mk&&BR.mk.length?BR.mk:COINS.map(c=>({market:c[0]+'-EUR',base:c[0],min:5}));
+  if(sel.dataset.n!==String(list.length)){sel.dataset.n=list.length;sel.innerHTML=list.map(x=>`<option value="${esc(x.market)}">${esc(x.base)}${CM[x.base]?' · '+esc(CM[x.base].n):''}</option>`).join('')}sel.value=[...sel.options].some(o=>o.value===cur)?cur:sel.options[0]&&sel.options[0].value;
+  for(const b of document.querySelectorAll('#brO .seg2 button'))b.setAttribute('aria-pressed',b.dataset.s===BR.side);$('#brAl').firstChild.textContent=BR.side==='buy'?'Bedrag (€)':'Aantal munten';
+  updBrA();$('#brGo').disabled=!ok||st.mode==='uit';const I=BX.instr;$('#brWk').hidden=!(ok&&I&&I.amt>=5);if(I)$('#brWk').textContent=`Weekplan uitvoeren: ${fe(Math.min(I.amt,ok?st.maxOrder:I.amt))} ${I.sym}`;
+  $('#brBal').innerHTML=BR.bal&&BR.bal.length?BR.bal.map(x=>`<div><b>${esc(x.symbol)}</b><span>${fq(x.available)}${x.inOrder?` <span class="mu">(${fq(x.inOrder)} in order)</span>`:''}</span><span class="mu">${x.symbol==='EUR'?'':P[x.symbol]?fe(x.available*P[x.symbol].p):''}</span></div>`).join(''):`<div><span class="mu" style="grid-column:1/-1">${ok?(st.keyOk?'Geen saldo':'Saldo zichtbaar zodra de API-sleutel werkt'):'–'}</span></div>`;
+  $('#brOrd').innerHTML=BR.ord&&BR.ord.length?BR.ord.slice(0,6).map(o=>{const D=new Date(o.ts);return`<div><span class="mu">${D.getDate()} ${MON[D.getMonth()]} ${p2(D.getHours())}:${p2(D.getMinutes())}</span><span><b style="color:${o.side==='buy'?'#ff8a94':'#3cf0a8'}">${o.side==='buy'?'Koop':'Verkoop'}</b> ${esc(o.market)} ${o.amountQuote?fe(+o.amountQuote):fq(+o.amount)}${o.mode!=='live'?' <span class="mbadge test" style="padding:1px 6px">test</span>':''}</span><span style="color:${o.ok?'#22e39a':'#ff4d5e'}">${o.ok?'uitgevoerd':'mislukt'}</span></div>`}).join(''):'<div><span class="mu" style="grid-column:1/-1">Nog geen orders via de brug.</span></div>'}
+function updBrA(){const mk=$('#brC').value,base=mk.split('-')[0],q=P[base],a=+$('#brA').value,st=BR.st,mn=(BR.mk||[]).find(x=>x.market===mk);
+  $('#brAi').textContent=BR.side==='buy'?(a>0&&q?`≈ ${fq(a/(1+.0025)/q.p)} ${base} à ${fp(q.p)} · minimaal ${fe(mn?mn.min:5)}${st?' · maximaal '+fe(st.maxOrder):''}`:`Minimaal ${fe(mn?mn.min:5)} per aankoop`):(a>0&&q?`≈ ${fe(a*q.p*(1-.0025))} na kosten`:'Aantal munten dat je verkoopt')}
+$('#brC').addEventListener('change',()=>{const b=$('#brC').value.split('-')[0];if(!P[b]&&live&&MK.has(b))rpc({action:'getTickerPrice',market:b+'-EUR'},3000).then(r=>{if(r&&+r.price>0){P[b]={p:+r.price,o:+r.price};updBrA()}}).catch(()=>{});updBrA()});
+$('#brA').addEventListener('input',updBrA);
+document.querySelector('#brO .seg2').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;BR.side=b.dataset.s;if(BR.side==='sell'){const base=$('#brC').value.split('-')[0],h=(BR.bal||[]).find(x=>x.symbol===base);$('#brA').value=h?h.available:''}else $('#brA').value='';renderBrug()});
+$('#brF').addEventListener('submit',e=>{e.preventDefault();BRC.url=$('#brU').value.trim()||'http://127.0.0.1:8787';BRC.token=$('#brK').value.trim();try{localStorage.setItem(LSB,JSON.stringify(BRC))}catch(x){}BR.showCfg=false;BR.mk=null;brugRefresh()});
+$('#brS').addEventListener('dblclick',()=>{BR.showCfg=true;renderBrug()});
+let PEND=null;
+function askOrder(o){const st=BR.st;if(!st)return toast('Koppel eerst de bot-brug.');const base=o.market.split('-')[0],q=P[base];PEND=o;
+  $('#oH').textContent=o.side==='buy'?`${base} kopen`:`${base} verkopen`;const w=$('#oW');w.textContent=st.mode==='live'?'ECHT GELD · deze order gaat direct naar Bitvavo':'TESTSTAND · de brug simuleert deze order met de echte koers';w.style.background=st.mode==='live'?'rgba(255,77,94,.18)':'rgba(255,176,32,.16)';w.style.color=st.mode==='live'?'#ff8a94':'#ffd166';
+  const rows=[['Markt',o.market],['Soort','Marktorder, direct uitvoeren'],o.side==='buy'?['Bedrag',fe(o.amountQuote)]:['Aantal',fq(o.amount)+' '+base],['Koers nu',q?fp(q.p):'–'],o.side==='buy'?['Je krijgt ongeveer',q?fq(o.amountQuote/(1+.0025)/q.p)+' '+base:'–']:['Je krijgt ongeveer',q?fe(o.amount*q.p*(1-.0025)):'–'],['Kosten Bitvavo','± 0,25%'],['Bot',o.bot||'eigen keuze']];
+  $('#oD').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');$('#oN').textContent=`Budget: nog ${fe(st.remaining)} van ${fe(st.budget)}. De koers kan bij uitvoering iets afwijken.`;$('#oOk').textContent=st.mode==='live'?'Plaats echte order':'Plaats testorder';$('#oOk').disabled=false;$('#ordM').hidden=false;$('#oX').focus()}
+$('#oX').addEventListener('click',()=>{$('#ordM').hidden=true;PEND=null});
+$('#ordM').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ordM').hidden=true;PEND=null}});
+$('#oOk').addEventListener('click',async()=>{if(!PEND)return;const o=PEND;$('#oOk').disabled=true;$('#oOk').textContent='Bezig…';
+  try{const r=await brug('/order',o,20000);$('#ordM').hidden=true;PEND=null;const fa=+r.filledAmount||0,fq2=+r.filledAmountQuote||0,fee=r.feeCurrency==='EUR'?+r.feePaid||0:0,base=o.market.split('-')[0];
+    if(r.mode==='live'&&fa>0){if(o.side==='buy'){const cost=fq2+fee,st2=S.settings;S.real.pos.push({id:id6(),sym:CM[base]?base:base,qty:fa,buy:cost/fa,cost,tgt:st2.target,split:st2.split,risk:st2.risk,ts:Date.now(),part:false});logIt(S.real,{sym:base,t:'Koop',qty:fa,p:cost/fa,eur:cost,pl:0})}
+      else{let left=fa,costOut=0;for(const x of S.real.pos.filter(y=>y.sym===base)){if(left<=0)break;const take=Math.min(left,x.qty),c=x.cost*take/x.qty;x.qty-=take;x.cost-=c;costOut+=c;left-=take;if(x.qty<=1e-12)x.gone=1}S.real.pos=S.real.pos.filter(x=>!x.gone);const pro=fq2-fee;logIt(S.real,{sym:base,t:'Verkoop',qty:fa,p:fq2/fa,eur:pro,pl:pro-costOut})}
+      save();renderAll()}
+    toast(`${r.mode==='live'?'Echte order':'Testorder'} uitgevoerd: ${o.side==='buy'?'gekocht':'verkocht'} ${fq(fa)} ${base} voor ${fe(fq2)}`,1);brugRefresh()}
+  catch(e){$('#oOk').disabled=false;$('#oOk').textContent='Opnieuw proberen';$('#oN').textContent='Niet gelukt: '+e.message}});
+$('#brO').addEventListener('submit',e=>{e.preventDefault();const mk=$('#brC').value,a=+$('#brA').value;if(!(a>0))return toast(BR.side==='buy'?'Vul een bedrag in':'Vul een aantal in');askOrder(BR.side==='buy'?{market:mk,side:'buy',amountQuote:a,bot:'',reason:'handmatig'}:{market:mk,side:'sell',amount:a,bot:'',reason:'handmatig'})});
+$('#brWk').addEventListener('click',()=>{const I=BX.instr,st=BR.st;if(!I||!st)return;const fol=S.settings.bot.follow,bn=fol==='gem'?'Gemiddelde van de bots':fol==='dca'?'Vast bedrag':(BOTS.find(b=>b.id===fol)||{}).n;askOrder({market:I.sym+'-EUR',side:'buy',amountQuote:Math.min(Math.round(I.amt*100)/100,st.maxOrder,st.remaining),bot:bn,reason:'weekplan'})});
+setInterval(()=>{if(dashOn()&&!document.hidden)brugRefresh()},15000);
 
 /* ---------- installeren als app (laptop en telefoon) ---------- */
 let instEv=null;
@@ -1098,7 +1173,7 @@ $('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();
 
 /* ---------- start ---------- */
 loadLocal();buildTfs();buildFavs();renderAll();
-detect().then(()=>{setSrc();updFavs();renderAll();ensureView();if(!live)startCG();setTimeout(loadBots,1500);const r=$('#rSym');if(P[r.value])$('#rBuy').value=+P[r.value].p.toPrecision(8);updRInfo()});
+detect().then(()=>{setSrc();updFavs();renderAll();ensureView();if(!live)startCG();setTimeout(loadBots,1500);setTimeout(brugRefresh,800);const r=$('#rSym');if(P[r.value])$('#rBuy').value=+P[r.value].p.toPrecision(8);updRInfo()});
 initDb();
 }
 </script>
