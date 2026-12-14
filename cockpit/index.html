@@ -83,6 +83,7 @@ pre,.scroll{overflow-x:auto}
 .st{position:relative;border:0;background:none;padding:0;display:grid;justify-items:center;gap:4px;font-size:13px;min-width:38px;min-height:52px;align-content:start;color:var(--mute)}
 .st i{width:26px;height:26px;margin-top:8px;border-radius:50%;background:var(--bg);border:5px solid var(--blue);transition:transform .15s}
 .st[aria-pressed=true]{color:var(--ink);font-weight:800}.st[aria-pressed=true] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--blue)}
+.rtn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 4px 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:14px;font-weight:600}.rtn a{margin-left:auto}
 .cv{width:100%;height:clamp(290px,48vh,460px);display:block;touch-action:pan-y;cursor:crosshair}.cv:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 4px 4px}.zbar button{min-width:44px;font-size:20px;padding:0 10px}.zbar #zAll{font-size:15px}.zbar span{font-size:13px}.ct{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.ct button{border:0;border-radius:0;min-width:0;font-size:14px;padding:0 12px}.ct button[aria-pressed=true]{background:var(--blue);color:#fff}.zh{margin-left:auto}@media(max-width:600px){.zh{display:none}}
 </style>
@@ -93,6 +94,7 @@ pre,.scroll{overflow-x:auto}
       <div class="sigw"><div class="sig houd" id="sig">Houden</div><div class="why mute" id="why"></div></div>
     </div>
     <div class="metro" id="tfs" role="group" aria-label="Tijdschaal"></div>
+    <div class="rtn" id="rtn" hidden><span id="rtnT"></span><a class="btn pri" href="https://tedgoessens-dot.github.io/botlab-training/cockpit/" target="_blank" rel="noopener">Open de realtime-app</a></div>
     <canvas id="cv" class="cv" tabindex="0" aria-label="Koersgrafiek met candles, EMA 9/20/200, steun, weerstand, winstdoel en stop-loss. Plus en min zoomen, pijltjes schuiven, 0 toont alles."></canvas>
     <div class="zbar"><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button><button id="zL" aria-label="Terug in de tijd">‹</button><button id="zR" aria-label="Vooruit in de tijd">›</button><button id="zAll">Alles tonen</button><div class="ct" role="group" aria-label="Grafiektype"><button data-ct="ha" aria-pressed="true">Heikin-Ashi</button><button data-ct="c" aria-pressed="false">Candles</button><button data-ct="l" aria-pressed="false">Lijn</button></div><span class="mute" id="zInfo">Alles in beeld</span><span class="mute zh">Scrollen of knijpen = zoomen · slepen = schuiven · dubbelklik = alles</span></div>
   </div>
@@ -411,9 +413,15 @@ async function liveRaw(sym,k){const m=sym+'-EUR';if(!MK.has(sym))throw new Error
   if(k==='dag')return toC(await one('1d',180));
   let end=0,all=[];for(let i=0;i<4;i++){const r=await one('1d',1440,end);if(!r.length)break;all=all.concat(r);end=Math.min(...r.map(x=>+x[0]))-1;if(r.length<1440)break}
   const seen=new Set();return toC(all).filter(x=>!seen.has(x.t)&&seen.add(x.t))}
+async function secTrades(sym,old){if(!MK.has(sym))return old||[];const r=await rpc({action:'getTrades',market:sym+'-EUR',limit:1000},8000);
+  const tr=(Array.isArray(r)?r:[]).map(x=>({t:+x.timestamp,p:+x.price})).filter(x=>x.t>0&&x.p>0).sort((a,b)=>a.t-b.t);if(!tr.length)return old||[];
+  const now=Math.floor(Date.now()/1e3)*1e3,from=now-119e3,by=new Map();let last=null;
+  for(const x of tr){if(x.t<from){last=x.p;continue}const k=Math.floor(x.t/1e3)*1e3;let c=by.get(k);if(!c){c={t:k,o:x.p,h:x.p,l:x.p,c:x.p};by.set(k,c)}else{c.h=Math.max(c.h,x.p);c.l=Math.min(c.l,x.p);c.c=x.p}}
+  const out=[];for(let k=from;k<=now;k+=1e3){const c=by.get(k);if(c){if(last!=null){c.o=last;c.h=Math.max(c.h,last);c.l=Math.min(c.l,last)}out.push(c);last=c.c}else if(last!=null)out.push({t:k,o:last,h:last,l:last,c:last})}
+  return out.length>1?out:(old||[])}
 const baseOf=tf=>SRC==='cg'?CGB[tf]:(['sec','min','uur','dag'].includes(tf)?tf:'full');
 async function ensure(sym,k,force){const key=sym+'|'+k;if((cache[key]&&!force)||loading[key])return;loading[key]=1;try{let d;
-  if(SRC==='sim')d=sim(sym,k);else if(k==='sec')d=cache[key]||[];else if(SRC==='cg')d=await cgRaw(sym,k);else{d=await liveRaw(sym,k);if(!d.length)throw 0}
+  if(SRC==='sim')d=sim(sym,k);else if(k==='sec')d=SRC==='bv'?await secTrades(sym,cache[key]):(cache[key]||[]);else if(SRC==='cg')d=await cgRaw(sym,k);else{d=await liveRaw(sym,k);if(!d.length)throw 0}
   d.at=Date.now();cache[key]=d}catch(e){if(!cache[key]){const d=sim(sym,CFG[k]?k:SIMK[k]);d.fake=1;d.at=Date.now();cache[key]=d}}finally{delete loading[key]}}
 function agg(d,key){const out=[];let cur=null,k0=null;for(const x of d){const k=key(new Date(x.t));if(k!==k0){cur={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c};out.push(cur);k0=k}else{cur.h=Math.max(cur.h,x.h);cur.l=Math.min(cur.l,x.l);cur.c=x.c}}return out}
 const wk=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return +x};
@@ -591,7 +599,7 @@ function chkUpd(){const t=SRC==='cg'&&cgAt?cgAt:Date.now();for(const s in P){con
 let flT=0;function flash(dir){const i=$('#cU i'),pe=$('#cP');i.className=dir>0?'up':'dn';void i.offsetWidth;i.classList.add('go');pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(dir>0?'fu':'fd');clearTimeout(flT);flT=setTimeout(()=>pe.classList.remove('fu','fd'),700)}
 function renderUpd(){const s=S.settings.sel,t=LU[s],el=$('#cU span');if(!t){el.textContent='Wacht op eerste koersupdate…';return}const D=new Date(t),ago=Math.max(0,Math.round((Date.now()-t)/1000));
   el.textContent=`Laatste koersupdate ${p2(D.getHours())}:${p2(D.getMinutes())}:${p2(D.getSeconds())} · ${ago<60?ago+' sec':Math.floor(ago/60)+' min'} geleden`+(SRC==='sim'?' (simulatie)':SRC==='bv'?' · Bitvavo':SRC==='cg'?' · CoinGecko':'')}
-function renderHead(){const sym=S.settings.sel,q=P[sym],c=CM[sym];$('#cName').textContent=c.n+' · '+sym+'/EUR';$('#cP').textContent=q?fp(q.p):'–';
+function renderHead(){const sym=S.settings.sel,q=P[sym],c=CM[sym];{const tf=S.settings.tf,show=detected&&SRC!=='bv'&&['sec','min','uur'].includes(tf),el=$('#rtn');el.hidden=!show;if(show)$('#rtnT').textContent=SRC==='cg'?`Hier in Claude komen koersen via CoinGecko, ongeveer elke 30 seconden${tf==='min'?' (Min toont punten van 12 minuten)':tf==='uur'?' (Uur toont punten van ±1,4 uur)':''}. Per seconde en per minuut realtime van Bitvavo zie je in de app.`:'Geen live verbinding: dit zijn voorbeeldkoersen. Realtime koersen per seconde zie je in de app.'}$('#cName').textContent=c.n+' · '+sym+'/EUR';$('#cP').textContent=q?fp(q.p):'–';
   if(q){const ch=(q.p/q.o-1)*100;$('#cC').textContent=pc(ch)+' afgelopen 24 uur';$('#cC').className='num '+(ch>=0?'up':'dn')}
   const v=view(sym,S.settings.tf),s=signal(sym,v);const el=$('#sig');el.className='sig '+s.k;el.textContent=SIGN[s.k];$('#why').textContent=s.t+(v&&v.fake&&SRC!=='sim'?' · geen live grafiek voor deze munt':'')}
 function setSrc(){const tm=cgAt?' · '+p2(new Date(cgAt).getHours())+':'+p2(new Date(cgAt).getMinutes())+':'+p2(new Date(cgAt).getSeconds()):'';$('#src').textContent=(!detected?'Verbinden met de koersen…':SRC==='bv'?(ws&&ws.readyState===1?'Live koersen van Bitvavo in euro':'Live verbinding herstellen…'):SRC==='cg'?'Echte koersen via CoinGecko'+(fxEst?', euro geschat':' in euro')+', elke 30 sec bijgewerkt'+tm:mcp?'Echte koersen laden via CoinGecko…':'Simulatie met voorbeeldkoersen: live koersen worden in deze weergave geblokkeerd')+(cgErr?' · '+cgErr:'')+(db&&dbReady?' · bewaard in je account':' · bewaard in deze browser')}
@@ -667,7 +675,7 @@ let tc=0;
 async function pollSel(){if(!live)return;const s=S.settings.sel;if(!MK.has(s))return;try{const r=await rpc({action:'getTickerPrice',market:s+'-EUR'},3000);const p=+(r&&r.price);if(p>0){P[s]=P[s]||{o:p};P[s].p=p}}catch(e){}}
 function simTick(){const sp=S.settings.speed||1;for(const s of new Set([...S.settings.favs,S.settings.sel,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])){const q=P[s];if(!q)continue;q.p*=Math.exp(.0006*Math.sqrt(sp)*gs(tick$))}}
 async function tick(){if(!detected)return;tc++;
-  if(live){if(tc%2===0)pollSel();if(tc%10===0){rpc({action:'getTicker24h'},6000).then(r=>{if(Array.isArray(r))applyT(r)}).catch(()=>{})}sub();
+  if(live){pollSel();if(tc%10===0){rpc({action:'getTicker24h'},6000).then(r=>{if(Array.isArray(r))applyT(r)}).catch(()=>{})}sub();
     const s=S.settings.sel,ages={min:3e4,uur:3e5,dag:18e5,full:36e5};for(const k in ages){const d=cache[s+'|'+k];if(d&&!d.fake&&Date.now()-d.at>ages[k])ensure(s,k,true).then(draw)}}
   else if(SRC==='sim')simTick();
   else if(SRC==='cg'){const s=S.settings.sel,ages={d1:3e5,d7:9e5,d90:36e5,d365:36e5,dmax:864e5};for(const k in ages){const d=cache[s+'|'+k];if(d&&!d.fake&&Date.now()-d.at>ages[k])ensure(s,k,true).then(draw)}if(tc%5===0){watchCG();setSrc()}}
