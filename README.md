@@ -129,4 +129,8 @@ Op de iPhone: open de link in Safari, tik op Deel en kies **Zet op beginscherm**
 
 Bij elk openen toont de app een **koersoverzicht** van je favorieten (koers, 24 uur en verschil sinds je vorige bezoek). Met **koersalarmen** stel je een vaste koers in (stijgt boven / daalt onder); zodra die geraakt wordt krijg je een melding met de realtime koers, zolang de app open staat. Optioneel krijg je elke 15, 30 of 60 minuten een koersoverzicht als melding.
 
+**Grafiek:** naast Heikin-Ashi, candles en lijn kun je EMA 9/20/200, Bollinger, Ichimoku en steun/weerstand aanzetten, met panelen voor RSI, MACD en volume.
+
+**Botlab:** vijf bots (Euclides, Herodotus, Kronos, Hermes en Fortuna) beslissen elke week hoeveel van je weekbedrag (standaard €50, start 1 januari 2027) ze investeren. Ze wegen zes factoren: wiskunde (10 methodes), geschiedenis (Mayer-ratio), cyclus (halving), nieuws & sentiment (Fear & Greed, tegendraads), economie (marktbreedte) en geluk. Tot de start zie je een proefdraai met echte koersen, met een vergelijking tegen elke week een vast bedrag, de kosten op Bitvavo (0,25%) en Kraken Pro (0,80%), en per factor hoe succesvol de aankopen waren. De bots plaatsen geen orders: je volgt het weekadvies zelf op Bitvavo.
+
 Op je laptop (Windows of Mac): open de link in Chrome of Edge en klik op **Installeer als app** bovenaan in de cockpit, of op het installeer-icoon rechts in de adresbalk. De cockpit opent dan in een eigen venster met realtime koersen van Bitvavo. Op een Mac met Safari: Archief → Voeg toe aan Dock.

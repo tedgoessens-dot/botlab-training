@@ -85,7 +85,7 @@ pre,.scroll{overflow-x:auto}
 .st[aria-pressed=true]{color:var(--ink);font-weight:800}.st[aria-pressed=true] i{background:var(--blue);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--blue)}
 .rtn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 4px 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:14px;font-weight:600}.rtn a{margin-left:auto}
 .cv{width:100%;height:clamp(290px,48vh,460px);display:block;touch-action:pan-y;cursor:crosshair}.cv:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 4px 4px}.zbar button{min-width:44px;font-size:20px;padding:0 10px}.zbar #zAll{font-size:15px}.zbar span{font-size:13px}.ct{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.ct button{border:0;border-radius:0;min-width:0;font-size:14px;padding:0 12px}.ct button[aria-pressed=true]{background:var(--blue);color:#fff}.zh{margin-left:auto}@media(max-width:600px){.zh{display:none}}
+.zbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 4px 4px}.zbar button{min-width:44px;font-size:20px;padding:0 10px}.zbar #zAll{font-size:15px}.zbar span{font-size:13px}.ct{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}.ct button{border:0;border-radius:0;min-width:0;font-size:14px;padding:0 12px}.ct button[aria-pressed=true]{background:var(--blue);color:#fff}.zh{margin-left:auto}.indb{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 0}.indb button{min-height:36px;font-size:13px;padding:0 12px;border-radius:999px}.indb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media(max-width:600px){.zh{display:none}}
 </style>
 <section class="hero"><div class="w">
   <div class="card chart">
@@ -97,6 +97,7 @@ pre,.scroll{overflow-x:auto}
     <div class="rtn" id="rtn" hidden><span id="rtnT"></span><a class="btn pri" href="https://tedgoessens-dot.github.io/botlab-training/cockpit/" target="_blank" rel="noopener">Open de realtime-app</a></div>
     <canvas id="cv" class="cv" tabindex="0" aria-label="Koersgrafiek met candles, EMA 9/20/200, steun, weerstand, winstdoel en stop-loss. Plus en min zoomen, pijltjes schuiven, 0 toont alles."></canvas>
     <div class="zbar"><button id="zOut" aria-label="Uitzoomen">−</button><button id="zIn" aria-label="Inzoomen">+</button><button id="zL" aria-label="Terug in de tijd">‹</button><button id="zR" aria-label="Vooruit in de tijd">›</button><button id="zAll">Alles tonen</button><div class="ct" role="group" aria-label="Grafiektype"><button data-ct="ha" aria-pressed="true">Heikin-Ashi</button><button data-ct="c" aria-pressed="false">Candles</button><button data-ct="l" aria-pressed="false">Lijn</button></div><span class="mute" id="zInfo">Alles in beeld</span><span class="mute zh">Scrollen of knijpen = zoomen · slepen = schuiven · dubbelklik = alles</span></div>
+    <div class="indb" id="indb" role="group" aria-label="Indicatoren"></div>
   </div>
 
 <style>
@@ -202,6 +203,70 @@ pre,.scroll{overflow-x:auto}
     <div class="card"><div id="hzRows"></div></div>
   </div>
   <p class="mute legm">K = kopen · H = houden · V = verkopen</p><div class="scroll"><table id="mTbl"></table></div>
+</div></section>
+
+<style>
+.arena{background:#0e1116;color:#eef1f5;padding-block:40px 44px}
+.arena .mute{color:#9aa4b2}.arena h2,.arena h3{color:#fff}.arena .card{background:#161b24}
+.arena input,.arena select{background:#0e1116;border-color:#2a313c;color:#eef1f5}.arena button,.arena .btn{background:#1c2330;border-color:#2a313c;color:#eef1f5}.arena .pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.arena .up{color:#3ddc84}.arena .dn{color:#ff6b5e}
+.ahd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 28px;align-items:end}@media(max-width:900px){.ahd{grid-template-columns:minmax(0,1fr)}}
+.ahd h2{font-size:clamp(30px,4.4vw,48px)}.ahd p{margin:8px 0 0;max-width:62ch}
+.cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cfg label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#9aa4b2}@media(max-width:560px){.cfg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cdn{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:22px 0 6px}.cdn b{font-size:clamp(22px,3vw,30px);color:#ffb400}.cdn span{color:#9aa4b2}
+.ftiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 22px}@media(max-width:1000px){.ftiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.ftiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ft{background:#161b24;border-radius:14px;padding:12px 10px;text-align:center}.ft svg{width:100%;max-width:128px;height:auto;display:block;margin:0 auto}.ft b{display:block;font-size:15px;color:#fff}.ft .v{font-size:13px;font-weight:800;margin-top:2px}.ft small{display:block;color:#9aa4b2;font-size:12px;line-height:1.35;margin-top:4px}
+.bots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:1180px){.bots{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
+.bot{background:#161b24;border-radius:16px;padding:14px;display:grid;gap:9px;align-content:start;border-top:4px solid var(--bc);position:relative}
+.bot .tp{display:flex;gap:10px;align-items:center;padding-right:34px}.bot .av{width:46px;height:46px;flex:none}.bot h3{margin:0;font-size:18px}.bot .bs{font-size:12px;color:#9aa4b2}
+.rank{position:absolute;top:12px;right:14px;font-weight:800;font-size:22px;color:var(--bc)}
+.wb{display:grid;grid-template-columns:6.4em minmax(0,1fr) 2.4em;gap:3px 6px;align-items:center;font-size:12px;color:#9aa4b2}.wb i{display:block;height:6px;border-radius:3px;background:var(--bc)}.wb span:last-child{text-align:right}
+.bval{font-size:26px;font-weight:800;line-height:1.05;color:#fff}
+.bdec{border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;line-height:1.3}.bdec.k{background:rgba(230,38,31,.18);color:#ff8a80}.bdec.s{background:rgba(255,180,0,.14);color:#ffd166}.bdec.v{background:rgba(0,160,90,.2);color:#5ee39a}
+.kp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;font-size:13px}.kp small{display:block;color:#9aa4b2;font-size:11px}
+.plat{font-size:12px;color:#9aa4b2;border-top:1px solid #2a313c;padding-top:8px;line-height:1.5}
+.eqw{background:#161b24;border-radius:16px;padding:14px 12px 8px;margin-top:12px}.eqc{width:100%;height:340px;display:block}
+.plan2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-top:12px}@media(max-width:900px){.plan2{grid-template-columns:minmax(0,1fr)}}
+.plan2 .card{display:grid;gap:10px;align-content:start}.plan2 label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.instr{font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.12;color:#fff}
+.sch{display:grid;gap:4px;font-size:14px}.sch div{display:flex;justify-content:space-between;border-bottom:1px solid #2a313c;padding:6px 0}
+.arena table{width:100%;border-collapse:collapse;background:#161b24;border-radius:14px;overflow:hidden}.arena th,.arena td{border-bottom:1px solid #2a313c;padding:9px 10px;text-align:left;vertical-align:middle}.arena th{color:#9aa4b2;font-size:13px;font-weight:600}.arena td small{display:block;color:#9aa4b2;font-size:12px}
+.fch{display:inline-block;min-width:24px;margin:1px;padding:2px 5px;border-radius:6px;font-size:11px;font-weight:800;text-align:center;color:#fff}.fch.k{background:#c8241d}.fch.h{background:#b07800}.fch.v{background:#00804a}.fch.n{background:#2a313c;color:#9aa4b2}
+.edge{display:flex;align-items:center;gap:6px}.edge i{display:block;height:8px;border-radius:4px}
+.arena h3{font-size:20px;margin:26px 0 10px}
+</style>
+<section class="arena" id="arena"><div class="w">
+  <div class="ahd">
+    <div><h2>Botlab: vijf bots, €50 per week</h2>
+      <p class="mute">Vijf bots met elk een eigen karakter kiezen elke week hoeveel van jouw weekbedrag ze investeren, op basis van zes factoren: wiskunde, geschiedenis, cyclus, nieuws en sentiment, economie en geluk. Ze rekenen met echte koersen en echte platformkosten. De bots plaatsen zelf geen orders: jij voert het advies uit op Bitvavo. Geen financieel advies; resultaten uit het verleden bieden geen garantie.</p></div>
+    <div class="cfg">
+      <label>Munt<select id="bSym"></select></label>
+      <label>Start echt geld<input id="bStart" type="date"></label>
+      <label>Per week (€)<input id="bWeek" type="number" inputmode="decimal" min="5" step="any"></label>
+      <label>Proefdraai over<select id="bYrs"><option value="1">1 jaar</option><option value="2">2 jaar</option><option value="4">4 jaar</option></select></label>
+    </div>
+  </div>
+  <div class="cdn" id="bCd"></div>
+  <div class="ftiles" id="bFac"></div>
+  <div class="bots" id="bBots"><p class="mute">Bots worden geladen…</p></div>
+  <div class="eqw"><canvas class="eqc" id="eqc" aria-label="Waarde van elke bot door de tijd, met je inleg en vast €50 per week ter vergelijking"></canvas></div>
+  <div class="plan2">
+    <div class="card"><h3 style="margin:0">Jouw echte plan</h3>
+      <label>Ik volg<select id="bFol"></select></label>
+      <div class="mute" id="bInsH"></div>
+      <div class="instr" id="bIns">–</div>
+      <div class="mute" id="bInsSub" style="font-size:14px"></div>
+      <div class="acts"><button class="pri" id="bRec">Vastleggen als echte aankoop</button><a class="btn" id="bLnk" href="https://account.bitvavo.com/" target="_blank" rel="noopener">Open op Bitvavo</a></div>
+    </div>
+    <div class="card"><h3 style="margin:0">Planning</h3><div class="sch num" id="bSch"></div><div class="mute" style="font-size:13px" id="bSchN"></div></div>
+  </div>
+  <h3>Succes per factor</h3>
+  <p class="mute" style="margin:-4px 0 12px;max-width:75ch" id="bSucN"></p>
+  <div class="scroll"><table class="num" id="bSuc"></table></div>
+  <h3>Jouw ingevoerde trades</h3>
+  <div class="scroll"><table class="num" id="bMine"></table></div>
+  <h3>Laatste beslissingen van de bots</h3>
+  <div class="scroll"><table class="num" id="bLog"></table></div>
 </div></section>
 
 <style>
@@ -317,7 +382,7 @@ const CM=Object.fromEntries(COINS.map(c=>[c[0],{s:c[0],n:c[1],b:c[2]}]));
 const TFS=[['sec','Sec'],['min','Min'],['uur','Uur'],['dag','Dag'],['week','Week'],['maand','Maand'],['jaar','Jaar'],['alles','Alles']];
 const WSU='wss://ws.bitvavo.com/v2/',FEE=.0025,LS='cryptoCockpit.v1';
 const MK=new Set();
-const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1,ct:'ha',hz:'dag',alerts:[],briefOpen:true,briefEvery:0},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
+const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1,ct:'ha',hz:'dag',alerts:[],briefOpen:true,briefEvery:0,ind:{ema:true,bb:false,ichi:false,sr:true,rsi:true,macd:false,vol:false},bot:{sym:'BTC',start:'2027-01-01',week:50,follow:'gem',yrs:2},newsSnap:{}},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
 let S=JSON.parse(JSON.stringify(DEF)),live=false,detected=false,SRC='sim';
 const CGID={BTC:'bitcoin',ETH:'ethereum',NIGHT:'midnight-3',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',DOT:'polkadot',LINK:'chainlink',AVAX:'avalanche-2',LTC:'litecoin',BNB:'binancecoin',TRX:'tron',XLM:'stellar',ATOM:'cosmos',NEAR:'near',UNI:'uniswap',AAVE:'aave',ARB:'arbitrum',OP:'optimism',SUI:'sui',PEPE:'pepe',SHIB:'shiba-inu',HBAR:'hedera-hashgraph',ICP:'internet-computer',FET:'fetch-ai',INJ:'injective-protocol',ALGO:'algorand',XTZ:'tezos',POL:'polygon-ecosystem-token',TON:'the-open-network'};
 const CGINV=Object.fromEntries(Object.entries(CGID).map(([k,v])=>[v,k]));
@@ -332,6 +397,7 @@ const fq=v=>isFinite(v)?nf(v,{maximumSignificantDigits:6}):'–';
 const pc=v=>isFinite(v)?(v>=0?'+':'−')+nf(Math.abs(v),{maximumFractionDigits:2})+'%':'';
 const short=v=>{const a=Math.abs(v);return a>=1000?nf(v,{maximumFractionDigits:0}):a>=1?nf(v,{maximumFractionDigits:2}):nf(v,{maximumSignificantDigits:4})};
 const id6=()=>Math.random().toString(36).slice(2,9);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const book=()=>S.settings.mode==='real'?S.real:S.paper;
 const tgtP=x=>x.buy*(1+x.tgt/100);
 const stopP=x=>x.part?x.buy:x.buy*(1-x.risk/100);
@@ -339,7 +405,7 @@ const stopP=x=>x.part?x.buy:x.buy*(1-x.risk/100);
 /* ---------- opslag ---------- */
 function clean(){const st=S.settings;st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(s=>CM[s]).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10);if(!st.favs.length)st.favs=DEF.settings.favs.slice();
   if(!st.night){st.night=1;if(!st.favs.includes('NIGHT')){if(st.favs.length>=10)st.favs.pop();st.favs.splice(Math.min(2,st.favs.length),0,'NIGHT')}}
-  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';if(!['c','ha','l'].includes(st.ct))st.ct='ha';if(!['uur','dag','week','maand','jaar'].includes(st.hz))st.hz='dag';st.alerts=(Array.isArray(st.alerts)?st.alerts:[]).filter(x=>x&&CM[x.sym]&&+x.v>0&&(x.dir==='boven'||x.dir==='onder')).map(x=>({...x,v:+x.v})).slice(0,30);st.briefOpen=st.briefOpen!==false;if(![0,15,30,60].includes(+st.briefEvery))st.briefEvery=0;st.briefEvery=+st.briefEvery;
+  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';if(!['c','ha','l'].includes(st.ct))st.ct='ha';if(!['uur','dag','week','maand','jaar'].includes(st.hz))st.hz='dag';st.alerts=(Array.isArray(st.alerts)?st.alerts:[]).filter(x=>x&&CM[x.sym]&&+x.v>0&&(x.dir==='boven'||x.dir==='onder')).map(x=>({...x,v:+x.v})).slice(0,30);st.briefOpen=st.briefOpen!==false;if(![0,15,30,60].includes(+st.briefEvery))st.briefEvery=0;st.briefEvery=+st.briefEvery;const di=DEF.settings.ind;st.ind=Object.assign({},di,st.ind&&typeof st.ind==='object'?st.ind:{});for(const k in di)st.ind[k]=!!st.ind[k];const db=DEF.settings.bot;st.bot=Object.assign({},db,st.bot&&typeof st.bot==='object'?st.bot:{});if(!CM[st.bot.sym])st.bot.sym='BTC';if(!/^\d{4}-\d{2}-\d{2}$/.test(st.bot.start))st.bot.start=db.start;st.bot.week=+st.bot.week>=5?+st.bot.week:50;if(![1,2,4].includes(+st.bot.yrs))st.bot.yrs=2;st.bot.yrs=+st.bot.yrs;if(!st.newsSnap||typeof st.newsSnap!=='object')st.newsSnap={};
   for(const k of ['stake','target','split','risk','speed']){st[k]=+st[k];if(!isFinite(st[k])||st[k]<=0)st[k]=DEF.settings[k]}
   for(const b of [S.paper,S.real]){b.pos=(Array.isArray(b.pos)?b.pos:[]).filter(x=>x&&CM[x.sym]&&+x.qty>0&&+x.buy>0).map(x=>({...x,qty:+x.qty,buy:+x.buy,cost:+x.cost||x.qty*x.buy,tgt:+x.tgt||20,split:+x.split||80,risk:+x.risk||5}));b.log=Array.isArray(b.log)?b.log.filter(x=>x&&CM[x.sym]).slice(0,200):[]}
   S.paper.cash=+S.paper.cash;if(!isFinite(S.paper.cash))S.paper.cash=S.paper.start=1000}
@@ -389,7 +455,7 @@ function onCG(ev){if(!ev)return;if(ev.type==='error'){const er=ev.error||{};cgEr
   const st=(ev.cache&&ev.cache.storedAt)||(ev.result&&ev.result.cache&&ev.result.cache.storedAt);cgAt=st?+new Date(st):Date.now();
   if(first){SRC='cg';for(const k in cache)delete cache[k];document.body.classList.add('live')}
   else for(const c of coins){const s=CGINV[c.id];if(s&&P[s])bump(s,P[s].p)}
-  chkUpd();renderUpd();setSrc();if(first){renderAll();ensureView()}}
+  chkUpd();renderUpd();setSrc();if(first){renderAll();ensureView();BX.ctx=null;setTimeout(loadBots,1500)}}
 async function cgRaw(sym,k){const id=CGID[sym];if(!id||!mcp)throw new Error('geen CoinGecko');const r=pay(await mcp.callTool('CoinGecko','get-coin-market-chart',{id,days:CGD[k]}));
   const pr=r&&Array.isArray(r.prices)?r.prices.map(Number).filter(v=>v>0):[];if(pr.length<2)throw new Error('geen data');
   const t0=+r.startTs,t1=+r.endTs,st=(t1-t0)/(pr.length-1);let prev=pr[0]*fx;
@@ -404,8 +470,8 @@ const tick$=Math.random;
 function initSim(){for(const [s,,b] of COINS){if(P[s])continue;const r=rng(hash(s+day()));const p=b*Math.exp(.06*gs(r));P[s]={p,o:p*Math.exp(-.03*gs(r))}}}
 function sim(sym,k){const [n,step,vol,mu]=CFG[k];const r=rng(hash(sym+k+day()));const end=P[sym]?P[sym].p:CM[sym].b;const now=Math.floor(Date.now()/step)*step;const cl=new Array(n);cl[n-1]=end;
   for(let i=n-2;i>=0;i--){const cyc=k==="full"?.0025*Math.sin(i/170):0;cl[i]=cl[i+1]*Math.exp(-(mu+cyc)+vol*gs(r))}
-  return cl.map((c,i)=>{const o=i?cl[i-1]:c*Math.exp(vol*gs(r)*.5);return{t:now-(n-1-i)*step,o,h:Math.max(o,c)*(1+Math.abs(gs(r))*vol*.45),l:Math.min(o,c)*(1-Math.abs(gs(r))*vol*.45),c}})}
-const toC=a=>a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).filter(x=>x.c>0).sort((a,b)=>a.t-b.t);
+  return cl.map((c,i)=>{const o=i?cl[i-1]:c*Math.exp(vol*gs(r)*.5);return{t:now-(n-1-i)*step,o,h:Math.max(o,c)*(1+Math.abs(gs(r))*vol*.45),l:Math.min(o,c)*(1-Math.abs(gs(r))*vol*.45),c,v:(1+Math.abs(gs(r))*2)*100}})}
+const toC=a=>a.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.c>0).sort((a,b)=>a.t-b.t);
 async function liveRaw(sym,k){const m=sym+'-EUR';if(!MK.has(sym))throw new Error('niet op Bitvavo');
   const one=async(iv,limit,end)=>{const o={action:'getCandles',market:m,interval:iv,limit};if(end)o.end=end;const r=await rpc(o,12000);return Array.isArray(r)?r:[]};
   if(k==='min')return toC(await one('1m',120));
@@ -423,7 +489,7 @@ const baseOf=tf=>SRC==='cg'?CGB[tf]:(['sec','min','uur','dag'].includes(tf)?tf:'
 async function ensure(sym,k,force){const key=sym+'|'+k;if((cache[key]&&!force)||loading[key])return;loading[key]=1;try{let d;
   if(SRC==='sim')d=sim(sym,k);else if(k==='sec')d=SRC==='bv'?await secTrades(sym,cache[key]):(cache[key]||[]);else if(SRC==='cg')d=await cgRaw(sym,k);else{d=await liveRaw(sym,k);if(!d.length)throw 0}
   d.at=Date.now();cache[key]=d}catch(e){if(!cache[key]){const d=sim(sym,CFG[k]?k:SIMK[k]);d.fake=1;d.at=Date.now();cache[key]=d}}finally{delete loading[key]}}
-function agg(d,key){const out=[];let cur=null,k0=null;for(const x of d){const k=key(new Date(x.t));if(k!==k0){cur={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c};out.push(cur);k0=k}else{cur.h=Math.max(cur.h,x.h);cur.l=Math.min(cur.l,x.l);cur.c=x.c}}return out}
+function agg(d,key){const out=[];let cur=null,k0=null;for(const x of d){const k=key(new Date(x.t));if(k!==k0){cur={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c,v:x.v||0};out.push(cur);k0=k}else{cur.h=Math.max(cur.h,x.h);cur.l=Math.min(cur.l,x.l);cur.c=x.c;cur.v+=x.v||0}}return out}
 const wk=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return +x};
 function view(sym,tf){const d=cache[sym+'|'+baseOf(tf)];if(!d)return null;let v=d;
   if(SRC==='cg'){if(tf==='maand')v=agg(d,x=>x.getFullYear()*12+x.getMonth());else if(tf==='jaar')v=agg(d,x=>x.getFullYear())}
@@ -456,15 +522,20 @@ function tl(t,tf,full){const D=new Date(t),hm=p2(D.getHours())+':'+p2(D.getMinut
   if(full)return tf==='jaar'?String(D.getFullYear()):tf==='maand'?MON[D.getMonth()]+' '+D.getFullYear():['sec','min','uur'].includes(tf)?dm+' '+hm+(tf==='sec'?':'+p2(D.getSeconds()):''):(tf==='week'?'week van ':'')+dm+' '+D.getFullYear();
   return tf==='sec'?hm+':'+p2(D.getSeconds()):tf==='min'?hm:tf==='uur'?dm+' '+p2(D.getHours())+'u':tf==='dag'?dm:tf==='jaar'?String(D.getFullYear()):tf==='week'?dm+' '+String(D.getFullYear()).slice(2):my}
 function heikin(a){const out=[];let po=0,pc=0;a.forEach((z,i)=>{const c=(z.o+z.h+z.l+z.c)/4,o=i?(po+pc)/2:(z.o+z.c)/2;out.push({t:z.t,o,h:Math.max(z.h,o,c),l:Math.min(z.l,o,c),c});po=o;pc=c});return out}
-function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf),ct=S.settings.ct;const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
+function rsiSer(c,p=14){const out=new Array(c.length).fill(NaN);if(c.length<=p)return out;let g=0,l=0;for(let i=1;i<=p;i++){const x=c[i]-c[i-1];if(x>0)g+=x;else l-=x}g/=p;l/=p;out[p]=l===0?100:100-100/(1+g/l);for(let i=p+1;i<c.length;i++){const x=c[i]-c[i-1];g=(g*(p-1)+Math.max(x,0))/p;l=(l*(p-1)+Math.max(-x,0))/p;out[i]=l===0?100:100-100/(1+g/l)}return out}
+function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf),ct=S.settings.ct,IND=S.settings.ind;const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const ink=cssv('--ink')||'#0e1116',mute=cssv('--mute')||'#59626e',line=cssv('--line')||'#e2e6eb',bg=cssv('--card')||'#f4f6f9';
   g.font='600 12px Figtree,system-ui,sans-serif';g.textBaseline='alphabetic';
   if(!full||full.length<2){g.fillStyle=mute;g.font='600 15px Figtree,system-ui,sans-serif';g.fillText(tf==='sec'&&SRC!=='sim'?(SRC==='cg'?'Koersupdates worden verzameld (elke ±30 sec)…':'Seconden worden live verzameld…'):'Koersen laden…',12,34);G=null;return}
   const N=full.length,mn=Math.min(8,N),vn=Math.max(mn,Math.min(N,Z.n||N)),off=Math.max(0,Math.min(N-vn,Z.off)),s0=N-off-vn;Z.n=vn>=N?0:vn;Z.off=off;const d=full.slice(s0,s0+vn),dd=ct==='ha'?heikin(full).slice(s0,s0+vn):d;
-  const L=6,R=74,T=16,B=26,cw=W-L-R,ch=H-T-B,n=d.length;
+  const pans=[IND.rsi&&'rsi',IND.macd&&'macd',IND.vol&&'vol'].filter(Boolean),PH=86;
+  const L=6,R=74,T=16,B=26,cw=W-L-R,ch=H-T-B-pans.length*PH,n=d.length;
   let lo=Infinity,hi=-Infinity;for(const z of (ct==='l'?d:dd)){if(z.l<lo)lo=z.l;if(z.h>hi)hi=z.h}
+  const cfA=full.map(z=>z.c);let bbU=null,bbL=null,bbM=null,ichA=null,ichB=null;
+  if(IND.bb){bbU=[];bbL=[];bbM=[];for(let i=s0;i<s0+vn;i++){const p=Math.min(20,i+1);let m=0;for(let j=i-p+1;j<=i;j++)m+=cfA[j];m/=p;let v=0;for(let j=i-p+1;j<=i;j++)v+=(cfA[j]-m)**2;const sd=Math.sqrt(v/p);bbM.push(m);bbU.push(m+2*sd);bbL.push(m-2*sd)}for(let i=0;i<vn;i++){lo=Math.min(lo,bbL[i]);hi=Math.max(hi,bbU[i])}}
+  if(IND.ichi){ichA=[];ichB=[];const md=(e,p)=>{let a=-Infinity,b=Infinity;for(let j=Math.max(0,e-p+1);j<=e;j++){if(full[j].h>a)a=full[j].h;if(full[j].l<b)b=full[j].l}return(a+b)/2};for(let i=s0;i<s0+vn;i++){const e=i-26;if(e<52){ichA.push(NaN);ichB.push(NaN);continue}ichA.push((md(e,9)+md(e,26))/2);ichB.push(md(e,52))}for(let i=0;i<vn;i++)if(isFinite(ichA[i])){lo=Math.min(lo,ichA[i],ichB[i]);hi=Math.max(hi,ichA[i],ichB[i])}}
   const lines=[],mine=book().pos.filter(x=>x.sym===sym);
   for(const x of mine){lines.push([x.buy,ink,'Aankoop',[2,3]]);if(!x.part)lines.push([tgtP(x),'#00a05a','Doel +'+x.tgt+'%',[7,4]]);lines.push([stopP(x),'#e6261f',x.part?'Stop op aankoop':'Stop −'+x.risk+'%',[2,4]])}
   if(!mine.length){const pl=plan();if(pl.buy){lines.push([pl.tp,'#00a05a','Doel +'+S.settings.target+'%',[7,4]]);lines.push([pl.stop,'#e6261f','Stop −'+S.settings.risk+'%',[2,4]])}}
@@ -474,17 +545,26 @@ function draw(){const sym=S.settings.sel,tf=S.settings.tf,full=view(sym,tf),ct=S
   g.strokeStyle=line;g.lineWidth=1;g.fillStyle=mute;g.textAlign='left';
   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(short(v),L+cw+6,yy+4)}
   g.textAlign='center';const ticks=W<500?3:5;for(let i=0;i<ticks;i++){const k=Math.round((n-1)*(i+.5)/ticks);g.fillText(tl(d[k].t,tf),x(k),H-8)}
-  const b0=sr(full),b=b0&&b0.from-s0<n-1?{...b0,from:b0.from-s0}:null;if(b&&tf!=='alles'){g.setLineDash([3,4]);g.strokeStyle=mute;g.fillStyle=mute;g.textAlign='left';for(const [v,lab] of [[b.sup,'Steun'],[b.res,'Weerstand']]){const yy=y(v),x0=x(Math.max(0,b.from));g.beginPath();g.moveTo(x0,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(lab,x0+2,v===b.sup?yy+14:yy-5)}g.setLineDash([])}
+  const b0=sr(full),b=b0&&b0.from-s0<n-1?{...b0,from:b0.from-s0}:null;if(IND.sr&&b&&tf!=='alles'){g.setLineDash([3,4]);g.strokeStyle=mute;g.fillStyle=mute;g.textAlign='left';for(const [v,lab] of [[b.sup,'Steun'],[b.res,'Weerstand']]){const yy=y(v),x0=x(Math.max(0,b.from));g.beginPath();g.moveTo(x0,yy);g.lineTo(L+cw,yy);g.stroke();g.fillText(lab,x0+2,v===b.sup?yy+14:yy-5)}g.setLineDash([])}
+  if(ichA){for(let i=1;i<n;i++){if(!isFinite(ichA[i])||!isFinite(ichA[i-1]))continue;g.beginPath();g.moveTo(x(i-1),y(ichA[i-1]));g.lineTo(x(i),y(ichA[i]));g.lineTo(x(i),y(ichB[i]));g.lineTo(x(i-1),y(ichB[i-1]));g.closePath();g.fillStyle=ichA[i]>=ichB[i]?'rgba(0,160,90,.16)':'rgba(230,38,31,.14)';g.fill()}const k0=ichA.findIndex(v=>isFinite(v));if(k0>=0){g.fillStyle=mute;g.textAlign='left';g.fillText('Ichimoku-wolk',x(k0)+2,y(Math.max(ichA[k0],ichB[k0]))-5)}}
+  if(bbU){g.beginPath();bbU.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));for(let i=n-1;i>=0;i--)g.lineTo(x(i),y(bbL[i]));g.closePath();g.fillStyle='rgba(10,92,255,.07)';g.fill();g.strokeStyle='rgba(10,92,255,.55)';g.lineWidth=1;for(const sr2 of [bbU,bbL]){g.beginPath();sr2.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke()}g.setLineDash([2,3]);g.beginPath();bbM.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.stroke();g.setLineDash([]);g.fillStyle='rgba(10,92,255,.85)';g.textAlign='left';g.fillText('Bollinger 20/2',L+4,y(bbU[0])-5)}
   const asLine=ct==='l'||n>(ct==='ha'?400:240)||(ct==='c'&&tf==='alles'&&n>120);
   if(asLine){g.beginPath();d.forEach((z,i)=>i?g.lineTo(x(i),y(z.c)):g.moveTo(x(i),y(z.c)));g.strokeStyle='#0a5cff';g.lineWidth=2;g.stroke();g.lineTo(x(n-1),T+ch);g.lineTo(x(0),T+ch);g.closePath();const gr=g.createLinearGradient(0,T,0,T+ch);gr.addColorStop(0,'rgba(10,92,255,.28)');gr.addColorStop(1,'rgba(10,92,255,0)');g.fillStyle=gr;g.fill()}
   else{const w2=Math.max(1,bw*.66);for(let i=0;i<n;i++){const z=dd[i],up=z.c>=z.o;g.strokeStyle=g.fillStyle=up?'#00a05a':'#e6261f';const xx=Math.round(x(i))+.5;g.lineWidth=1;g.beginPath();g.moveTo(xx,y(z.h));g.lineTo(xx,y(z.l));g.stroke();const yo=y(z.o),yc=y(z.c);g.fillRect(x(i)-w2/2,Math.min(yo,yc),w2,Math.max(1,Math.abs(yc-yo)))}}
   const c=d.map(z=>z.c),cf=full.map(z=>z.c);g.textAlign='right';let ly=[];
-  for(const [nn,col] of [[9,'#0a5cff'],[20,'#ffb400'],[200,mute]]){if(nn===200&&cf.length<210)continue;if(asLine&&nn===9)continue;const e=ema(cf,nn).slice(s0,s0+vn);g.beginPath();e.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=col;g.lineWidth=nn===200?1.6:1.8;g.stroke();
+  if(IND.ema)for(const [nn,col] of [[9,'#0a5cff'],[20,'#ffb400'],[200,mute]]){if(nn===200&&cf.length<210)continue;if(asLine&&nn===9)continue;const e=ema(cf,nn).slice(s0,s0+vn);g.beginPath();e.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=col;g.lineWidth=nn===200?1.6:1.8;g.stroke();
     let yy=y(e[n-1])-6;for(const o of ly)if(Math.abs(o-yy)<13)yy=o-13;ly.push(yy);g.fillStyle=col;g.fillText('EMA '+nn,L+cw-4,yy)}
   g.textAlign='left';for(const [v,col,lab,dash] of lines){if(v<lo||v>hi)continue;const yy=Math.round(y(v))+.5;g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();g.setLineDash([]);
     const t=lab+' '+fp(v),tw=g.measureText(t).width+10;g.fillStyle=bg;g.fillRect(L+4,yy-17,tw,15);g.fillStyle=col;g.fillText(t,L+9,yy-6)}
+  let py=T+ch+10;for(const pn of pans){const ph=PH-14,top=py;g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(L,top-4.5);g.lineTo(L+cw,top-4.5);g.stroke();g.font='600 11px Figtree,system-ui,sans-serif';g.textAlign='left';
+    if(pn==='rsi'){const rs=rsiSer(cfA,14).slice(s0,s0+vn),yr=v=>top+(100-v)/100*ph;g.fillStyle='rgba(139,92,246,.09)';g.fillRect(L,yr(70),cw,yr(30)-yr(70));g.setLineDash([3,3]);g.strokeStyle=mute;for(const lv of [30,70]){g.beginPath();g.moveTo(L,yr(lv)+.5);g.lineTo(L+cw,yr(lv)+.5);g.stroke();g.fillStyle=mute;g.fillText(String(lv),L+cw+6,yr(lv)+4)}g.setLineDash([]);g.beginPath();let st=false;rs.forEach((v,i)=>{if(!isFinite(v))return;if(st)g.lineTo(x(i),yr(v));else g.moveTo(x(i),yr(v));st=true});g.strokeStyle='#8b5cf6';g.lineWidth=1.7;g.stroke();const lv=rs[rs.length-1];g.fillStyle='#8b5cf6';g.fillText('RSI 14'+(isFinite(lv)?' · '+nf(lv,{maximumFractionDigits:1})+(lv>70?' · overgekocht':lv<30?' · oververkocht':''):''),L+4,top+10)}
+    else if(pn==='macd'){const a=ema(cfA,12),bq=ema(cfA,26),m=a.map((v,i)=>v-bq[i]),sg=ema(m,9),mv=m.slice(s0,s0+vn),sv=sg.slice(s0,s0+vn),hv=mv.map((v,i)=>v-sv[i]);let mx=0;for(let i=0;i<vn;i++)mx=Math.max(mx,Math.abs(mv[i]),Math.abs(sv[i]),Math.abs(hv[i]));mx=mx||1;const yr=v=>top+ph/2-v/mx*ph/2,w2=Math.max(1,bw*.6);
+      for(let i=0;i<n;i++){g.fillStyle=hv[i]>=0?'rgba(0,160,90,.7)':'rgba(230,38,31,.7)';const y0=yr(0),y1=yr(hv[i]);g.fillRect(x(i)-w2/2,Math.min(y0,y1),w2,Math.max(1,Math.abs(y1-y0)))}for(const [ar,col] of [[mv,'#0a5cff'],[sv,'#ffb400']]){g.beginPath();ar.forEach((v,i)=>i?g.lineTo(x(i),yr(v)):g.moveTo(x(i),yr(v)));g.strokeStyle=col;g.lineWidth=1.5;g.stroke()}g.fillStyle=mute;g.fillText('MACD 12/26/9'+(hv[n-1]>0?' · boven signaal':' · onder signaal'),L+4,top+10)}
+    else{const vv=d.map(z=>z.v||0),mx=Math.max(...vv);if(!(mx>0)){g.fillStyle=mute;g.fillText('Volume: niet beschikbaar bij deze koersbron',L+4,top+ph/2)}else{const w2=Math.max(1,bw*.66);for(let i=0;i<n;i++){const h2=vv[i]/mx*(ph-14);g.fillStyle=d[i].c>=d[i].o?'rgba(0,160,90,.55)':'rgba(230,38,31,.55)';g.fillRect(x(i)-w2/2,top+ph-h2,w2,h2)}g.fillStyle=mute;g.fillText('Volume',L+4,top+10)}}
+    py+=PH}
+  g.font='600 12px Figtree,system-ui,sans-serif';
   const p=c[n-1],yy=y(p);g.fillStyle='#0a5cff';g.fillRect(L+cw+1,yy-11,R-1,22);g.fillStyle='#fff';g.font='800 12px Figtree,system-ui,sans-serif';g.fillText(short(p),L+cw+6,yy+4);
-  if(hover>=0&&hover<n){const z=ct==='ha'?dd[hover]:d[hover],xx=Math.round(x(hover))+.5;g.strokeStyle=ink;g.globalAlpha=.4;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,T+ch);g.stroke();g.globalAlpha=1;
+  if(hover>=0&&hover<n){const z=ct==='ha'?dd[hover]:d[hover],xx=Math.round(x(hover))+.5;g.strokeStyle=ink;g.globalAlpha=.4;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,H-B);g.stroke();g.globalAlpha=1;
     const t1=tl(z.t,tf,1)+(ct==='ha'?' · Heikin-Ashi':''),t2=`O ${short(z.o)}  H ${short(z.h)}  L ${short(z.l)}  S ${short(z.c)}`;g.font='600 12px Figtree,system-ui,sans-serif';const tw=Math.max(g.measureText(t1).width,g.measureText(t2).width)+16;
     const bx=Math.min(Math.max(L,xx-tw/2),L+cw-tw);g.fillStyle=ink;g.fillRect(bx,T,tw,38);g.fillStyle=cssv('--bg')||'#fff';g.fillText(t1,bx+8,T+15);g.fillText(t2,bx+8,T+31)}zl()}
 let Z={n:0,off:0};const ptr=new Map();let drag=null,pinch=null,lastTap=0;
@@ -508,6 +588,9 @@ cv.addEventListener('dblclick',zreset);
 cv.addEventListener('keydown',e=>{const k=e.key,st=Math.max(1,(G?G.vn:10)*.15);if(k==='+'||k==='=')zoomAt(1/1.4);else if(k==='-'||k==='_')zoomAt(1.4);else if(k==='ArrowLeft')panBy(-st);else if(k==='ArrowRight')panBy(st);else if(k==='0')zreset();else return;e.preventDefault()});
 $('#zIn').addEventListener('click',()=>zoomAt(1/1.4));$('#zOut').addEventListener('click',()=>zoomAt(1.4));
 $('#zL').addEventListener('click',()=>panBy(-Math.max(1,(G?G.vn:10)*.25)));$('#zR').addEventListener('click',()=>panBy(Math.max(1,(G?G.vn:10)*.25)));$('#zAll').addEventListener('click',zreset);
+const INDS=[['ema','EMA 9/20/200'],['bb','Bollinger'],['ichi','Ichimoku'],['sr','Steun/weerstand'],['rsi','RSI'],['macd','MACD'],['vol','Volume']];
+function applyInd(){const k=['rsi','macd','vol'].filter(x=>S.settings.ind[x]).length;cv.style.height=k?`calc(clamp(290px,48vh,460px) + ${k*86}px)`:'';$('#indb').innerHTML=INDS.map(([k2,l])=>`<button data-k="${k2}" aria-pressed="${!!S.settings.ind[k2]}">${l}</button>`).join('')}
+$('#indb').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.settings.ind[b.dataset.k]=!S.settings.ind[b.dataset.k];save();applyInd();draw()});
 function setCt(){for(const b of document.querySelectorAll('.ct button'))b.setAttribute('aria-pressed',b.dataset.ct===S.settings.ct)}
 document.querySelector('.ct').addEventListener('click',e=>{const b=e.target.closest('button[data-ct]');if(!b)return;S.settings.ct=b.dataset.ct;save();setCt();hover=-1;draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
@@ -634,7 +717,7 @@ function renderLog(){const b=book(),h='<thead><tr><th>Tijd</th><th>Munt</th><th>
 function fillSel(el){const v=el.value;el.innerHTML=S.settings.favs.map(s=>`<option value="${s}">${s} · ${CM[s].n}</option>`).join('')+'<optgroup label="Overige">'+COINS.filter(c=>!S.settings.favs.includes(c[0])).map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('')+'</optgroup>';el.value=CM[v]?v:S.settings.sel}
 function updOInfo(){const s=$('#oSym').value,p=P[s]&&P[s].p,a=+$('#oAmt').value,st=S.settings;$('#oInfo').textContent=p&&a>0?`≈ ${fq(a*(1-FEE)/p)} ${s} à ${fp(p)} · doel ${fp(p*(1+st.target/100))} (+${st.target}%), daar verkoop je ${st.split}% · stop ${fp(p*(1-st.risk/100))}`:'Plan: +'+st.target+'% doel, '+st.split+'/'+(100-st.split)+', stop −'+st.risk+'%'}
 function updRInfo(){const s=$('#rSym').value,q=+$('#rQty').value,b=+$('#rBuy').value,st=S.settings;$('#rInfo').textContent=q>0&&b>0?`Inleg ${fe(q*b)} · doelkoers ${fp(b*(1+st.target/100))}: daar verkoop je ${fq(q*st.split/100)} ${s} (${st.split}%) · stop ${fp(b*(1-st.risk/100))}`:'Vul aantal en aankoopkoers in van je order op Bitvavo.';$('#rLink').href=`https://account.bitvavo.com/markets/${s}-EUR`}
-function renderAll(){setMode();setSrc();clean();setCt();if(typeof renderAlerts==='function'){fillSel($('#aS'));if(!$('#aV').value&&P[$('#aS').value])$('#aV').value=+P[$('#aS').value].p.toPrecision(6);updAInfo();renderAlerts();notifState();$('#bEv').value=String(S.settings.briefEvery);$('#bOpen').checked=!!S.settings.briefOpen}
+function renderAll(){setMode();setSrc();clean();setCt();applyInd();if(typeof renderAlerts==='function'){fillSel($('#aS'));if(!$('#aV').value&&P[$('#aS').value])$('#aV').value=+P[$('#aS').value].p.toPrecision(6);updAInfo();renderAlerts();notifState();$('#bEv').value=String(S.settings.briefEvery);$('#bOpen').checked=!!S.settings.briefOpen}
   pStake.value=S.settings.stake;pT.value=S.settings.target;pS.value=S.settings.split;pR.value=S.settings.risk;$('#auto').checked=!!S.settings.auto;$('#oStart').value=S.paper.start;$('#spd').value=String(S.settings.speed);
   if(!$('#oAmt').value)$('#oAmt').value=S.settings.stake;fillSel($('#oSym'));fillSel($('#rSym'));updOInfo();updRInfo();
   updFavs();renderHead();renderPlan();posKey='';updPos();renderLog();draw()}
@@ -736,6 +819,128 @@ $('#alList').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.a==='del')S.settings.alerts=S.settings.alerts.filter(y=>y!==x);else{const p=P[x.sym]&&P[x.sym].p;if(p&&(x.dir==='boven'?p>=x.v:p<=x.v))return toast('De koers staat nog voorbij dit alarm; kies een nieuwe koers.');delete x.hit;delete x.hp}
   save();renderAlerts()});
 
+/* ---------- Botlab: vijf bots ---------- */
+const BOTS=[
+ {id:'euc',n:'Euclides',r:'De Wiskundige',c:'#3d7bff',k:1.5,tg:.25,w:{wisk:.55,hist:.15,cyc:.1,news:.05,eco:.1,luck:.05},g:'tri'},
+ {id:'her',n:'Herodotus',r:'De Historicus',c:'#16b8a6',k:2,tg:.6,w:{wisk:.1,hist:.5,cyc:.2,news:.05,eco:.1,luck:.05},g:'col'},
+ {id:'kro',n:'Kronos',r:'De Cyclusjager',c:'#9b6bff',k:1.8,tg:.8,w:{wisk:.1,hist:.2,cyc:.55,news:.05,eco:.05,luck:.05},g:'clk'},
+ {id:'hrm',n:'Hermes',r:'De Nieuwslezer',c:'#ffb400',k:1.5,tg:.3,w:{wisk:.15,hist:.05,cyc:.05,news:.45,eco:.25,luck:.05},g:'bol'},
+ {id:'for',n:'Fortuna',r:'De Gokker',c:'#ff5c8a',k:1,tg:.2,w:{wisk:.1,hist:.05,cyc:.05,news:.1,eco:.1,luck:.6},g:'die'}];
+const FAC=[['wisk','Wiskunde'],['hist','Geschiedenis'],['cyc','Cyclus'],['news','Nieuws & sentiment'],['eco','Economie'],['luck','Geluk']];
+const FEES={bv:{n:'Bitvavo',f:.0025},kr:{n:'Kraken Pro',f:.008}};
+const HALV=[Date.UTC(2012,10,28),Date.UTC(2016,6,9),Date.UTC(2020,4,11),Date.UTC(2024,3,20)];
+const POSW=['surge','soar','rally','gain','jump','bull','record high','all-time high','approve','adoption','inflow','rise','climb','breakout','upgrade','buy'];
+const NEGW=['crash','plunge','drop','fall','bear','hack','ban','lawsuit','sell-off','selloff','outflow','decline','slump','fear','liquidat','exploit','fraud','dump'];
+const ymd=t=>{const D=new Date(t);return`${D.getFullYear()}-${p2(D.getMonth()+1)}-${p2(D.getDate())}`};
+const DAGL=['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const dlong=t=>{const D=new Date(t);return`${DAG[D.getDay()]} ${D.getDate()} ${MON[D.getMonth()]} ${D.getFullYear()}`};
+function cycAt(t){let last=HALV[0];for(const h of HALV)if(h<=t)last=h;const p=(t-last)/(1460*864e5);const P2=[[0,.5],[.2,.4],[.33,-.2],[.42,-1],[.55,-.5],[.68,.4],[.85,1],[1,.8],[1.3,.6]];
+  for(let i=1;i<P2.length;i++)if(p<=P2[i][0]){const [a,va]=P2[i-1],[b,vb]=P2[i];return va+(vb-va)*(p-a)/(b-a)}return .6}
+function idxAt(d,t){let lo=0,hi=d.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(d[m].t<=t){r=m;lo=m+1}else hi=m-1}return r}
+function dailyOf(sym){if(SRC==='cg'){const a=cache[sym+'|dmax'],b=cache[sym+'|d365'];if(!a&&!b)return null;const cut=b&&b.length?b[0].t:Infinity;return[...(a||[]).filter(x=>x.t<cut),...(b||[])]}return cache[sym+'|full']||null}
+async function ensureDaily(sym){if(SRC==='cg'){await ensure(sym,'dmax');await ensure(sym,'d365')}else await ensure(sym,'full')}
+async function fetchJ(u,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+let BX={ctx:null,busy:false,fg:null,fgTried:false,newsTried:false,newsNow:null,run:null,hover:-1};
+function facAt(t,ctx){const d=ctx.d,i=idxAt(d,t);if(i<20)return null;const sl=d.slice(Math.max(0,i-299),i+1),c=d[i].c;
+  let k=0,s2=0,n=0;for(const m of METH){let v=null;try{v=m[3](sl)}catch(e){}if(v===1)k++;else if(v===-1)s2++;if(v===1||v===-1||v===0)n++}const wisk=n?(k-s2)/n:0;
+  const p=Math.min(200,i+1);let sum=0;for(let j=i-p+1;j<=i;j++)sum+=d[j].c;const M=c/(sum/p),hist=M<1.3?Math.min(1,(1.3-M)/.5):-Math.min(1,(M-1.3)/1.1);
+  const cyc=cycAt(t);let news=0,newsOk=false,fgv=null;const dk=ymd(t);
+  if(ctx.fg){for(let b=0;b<3&&fgv==null;b++){const v=ctx.fg.get(ymd(t-b*864e5));if(v!=null)fgv=v}}if(fgv!=null){news=Math.max(-1,Math.min(1,(50-fgv)/40));newsOk=true}else if(S.settings.newsSnap[dk]!=null){news=+S.settings.newsSnap[dk];newsOk=true}
+  let up=0,tot=0;for(const bd of ctx.br){const j=idxAt(bd,t);if(j<20)continue;const q=Math.min(100,j+1);let su=0;for(let x=j-q+1;x<=j;x++)su+=bd[x].c;tot++;if(bd[j].c>su/q)up++}const eco=tot>=2?2*up/tot-1:0;
+  return{wisk,hist,cyc,news,eco,newsOk,fgv,ecoN:tot,ecoUp:up,M,price:c,mk:k,ms:s2,mn:n}}
+function weekPlan(){const b=S.settings.bot,now=Date.now(),start=new Date(b.start+'T12:00:00').getTime(),live=now>=start;let from;
+  if(live)from=start;else{const D=new Date(now-b.yrs*365*864e5);D.setHours(12,0,0,0);D.setDate(D.getDate()+((5-D.getDay()+7)%7));from=D.getTime()}
+  const wk=[];for(let t=from;t<=now;t+=7*864e5)wk.push(t);return{wk,live,start}}
+function runBots(ctx,wk,fac,fk){const fee=FEES[fk].f,W=S.settings.bot.week,res={},last=ctx.d[ctx.d.length-1].c;
+  for(const b of [...BOTS,{id:'dca',dca:true}]){let cash=0,qty=0,cost=0,real=0,inv=0,sb=0,qb=0;const tr=[],eq=[];
+    wk.forEach((t,wi)=>{const f=fac[wi];inv+=W;cash+=W;if(!f){eq.push({t,v:cash,inv});return}const pr=f.price;let s=0,luck=0,amt;
+      if(b.dca)amt=W;else{luck=rng(hash(b.id+ymd(t)))()*2-1;for(const [k] of FAC)s+=b.w[k]*(k==='luck'?luck:f[k]);s=Math.max(-1,Math.min(1,s));
+        if(qty>0&&s<0&&pr>=cost/qty*(1+b.tg)){const q=qty*.8,pro=q*pr*(1-fee),cp=cost*.8;real+=pro-cp;cash+=pro;qty-=q;cost-=cp;tr.push({t,side:'v',pr,amt:pro,s,f,luck,pl:pro-cp,bot:b.id})}
+        amt=W*(1+b.k*s)}
+      amt=Math.max(0,Math.min(cash,amt));const tw={t,s,luck,amt:0,f};if(amt>=5){const q=amt*(1-fee)/pr;qty+=q;cost+=amt;cash-=amt;sb+=amt;qb+=q;tw.amt=amt;tr.push({t,side:'k',pr,amt,s,f,luck,qty:q,bot:b.id})}
+      eq.push({t,v:cash+qty*pr,inv,w:tw})});
+    res[b.id]={cash,qty,cost,real,inv,value:cash+qty*last,tr,eq,avg:qb>0?sb/qb:0,spent:sb}}
+  return res}
+async function loadBots(){if(BX.busy||!detected)return;BX.busy=true;try{const sym=S.settings.bot.sym;await ensureDaily(sym);
+  const brs=[...new Set([sym,...S.settings.favs])].slice(0,5);for(const x of brs){try{await ensureDaily(x)}catch(e){}}
+  if(!BX.fgTried&&!inFrame&&SRC==='bv'){BX.fgTried=true;try{const r=await fetchJ('https://api.alternative.me/fng/?limit=0&format=json');BX.fg=new Map((r.data||[]).map(x=>[ymd(+x.timestamp*1000),+x.value]))}catch(e){BX.fg=null}}
+  if(SRC==='cg'&&mcp&&!BX.newsTried){BX.newsTried=true;try{const r=pay(await mcp.callTool('CoinGecko','get-crypto-news',{coinId:CGID[sym]||'bitcoin',limit:20}));const a=(r&&r.articles)||[];let p=0,n=0;
+    for(const x of a){const t=String(x.title||'').toLowerCase();if(POSW.some(w=>t.includes(w)))p++;if(NEGW.some(w=>t.includes(w)))n++}BX.newsNow={p,n,cnt:a.length};S.settings.newsSnap[ymd(Date.now())]=(p+n)?Math.max(-1,Math.min(1,-(p-n)/(p+n))):0;
+    const ks=Object.keys(S.settings.newsSnap).sort();while(ks.length>400)delete S.settings.newsSnap[ks.shift()];save()}catch(e){}}
+  const d=dailyOf(sym);BX.ctx=d&&d.length>30?{d,br:brs.map(dailyOf).filter(x=>x&&x.length>30),fg:BX.fg,sym}:null}finally{BX.busy=false}renderBots()}
+const gauge=(v,col)=>{const a=Math.PI*(1-(v+1)/2),x=60+44*Math.cos(a),y=58-44*Math.sin(a);return`<svg viewBox="0 0 120 66" aria-hidden="true"><path d="M16 58 A44 44 0 0 1 104 58" fill="none" stroke="#2a313c" stroke-width="10" stroke-linecap="round"/><path d="M16 58 A44 44 0 0 1 38 19.9" fill="none" stroke="#00a05a" stroke-width="10" stroke-linecap="round" opacity=".55"/><path d="M82 19.9 A44 44 0 0 1 104 58" fill="none" stroke="#e6261f" stroke-width="10" stroke-linecap="round" opacity=".55"/><line x1="60" y1="58" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="58" r="5" fill="${col}"/></svg>`};
+const glyph=(g,c)=>{const in_={tri:'<path d="M23 11 L35 33 L11 33 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>',col:'<path d="M13 13h20M13 33h20M16 16v14M23 16v14M30 16v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',clk:'<circle cx="23" cy="23" r="11" fill="none" stroke="#fff" stroke-width="3"/><path d="M23 16v7l5 4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>',bol:'<path d="M26 10 L15 25 h8 l-3 11 L31 21 h-8 z" fill="#fff"/>',die:'<rect x="12" y="12" width="22" height="22" rx="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="18" cy="18" r="2.2" fill="#fff"/><circle cx="23" cy="23" r="2.2" fill="#fff"/><circle cx="28" cy="28" r="2.2" fill="#fff"/>'}[g];return`<svg class="av" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="${c}"/>${in_}</svg>`};
+const fchip=v=>v==null||!isFinite(v)?'<span class="fch n">–</span>':v>.2?'<span class="fch k" title="kopen">K</span>':v<-.2?'<span class="fch v" title="verkopen / niet kopen">V</span>':'<span class="fch h" title="houden">H</span>';
+const fchips=(f,luck)=>FAC.map(([k])=>fchip(k==='luck'?luck:k==='news'&&f&&!f.newsOk?null:f?f[k]:null)).join('');
+function fillBotCfg(){const b=S.settings.bot;const sel=$('#bSym');if(!sel.options.length)sel.innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('');sel.value=b.sym;$('#bStart').value=b.start;$('#bWeek').value=b.week;$('#bYrs').value=String(b.yrs);
+  const f=$('#bFol');if(!f.options.length)f.innerHTML=BOTS.map(x=>`<option value="${x.id}">${x.n} (${x.r.toLowerCase()})</option>`).join('')+'<option value="gem">Gemiddelde van de vijf bots</option><option value="dca">Vast bedrag elke week (geen bot)</option>';f.value=b.follow}
+for(const [id,k] of [['#bSym','sym'],['#bStart','start'],['#bWeek','week'],['#bYrs','yrs'],['#bFol','follow']])$(id).addEventListener('change',e=>{let v=e.target.value;if(k==='week'){v=+v;if(!(v>=5))return}if(k==='yrs')v=+v;if(k==='start'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;S.settings.bot[k]=v;save();if(k==='sym'){BX.newsTried=false;loadBots()}else renderBots()});
+function renderBots(){fillBotCfg();const ctx=BX.ctx;if(!ctx){if(detected&&!BX.busy)loadBots();return}const bs=S.settings.bot,W=bs.week,{wk,live,start}=weekPlan();if(!wk.length)return;
+  const fac=wk.map(t=>facAt(t,ctx)),rb=runBots(ctx,wk,fac,'bv'),rk=runBots(ctx,wk,fac,'kr'),last=ctx.d[ctx.d.length-1].c,now=Date.now(),fnow=facAt(now,ctx);BX.run={wk,rb,live,ctx};
+  // countdown
+  const dleft=Math.ceil((start-now)/864e5);$('#bCd').innerHTML=live?`<b>Live sinds ${esc(dlong(start))}</b><span>${wk.length} weken · ${fe(W*wk.length)} ingelegd · koersen ${esc(srcName())}</span>`:`<b>Nog ${dleft} dag${dleft===1?'':'en'} tot je start op ${esc(dlong(start))}</b><span>Tot die tijd zie je hieronder een proefdraai: wat de bots met ${fe(W)} per week hadden gedaan sinds ${esc(dlong(wk[0]))}, met ${SRC==='sim'?'voorbeeldkoersen (geen live verbinding)':'echte koersen'} van ${esc(ctx.sym)}.</span>`;
+  // factor tiles
+  const avgLuck=BOTS.reduce((a,b)=>a+(rng(hash(b.id+ymd(wk[wk.length-1])))()*2-1),0)/BOTS.length;
+  const ft=fnow?[[fnow.wisk,`${fnow.mk} van ${fnow.mn} methodes zeggen kopen, ${fnow.ms} verkopen`],[fnow.hist,`Mayer-ratio ${nf(fnow.M,{maximumFractionDigits:2})} (koers ÷ 200-daags gem.)`],[fnow.cyc,`Dag ${Math.round((now-HALV[HALV.length-1])/864e5)} na de halvering van april 2024`],
+    [fnow.newsOk?fnow.news:null,fnow.fgv!=null?`Fear & Greed ${fnow.fgv}: ${fnow.fgv<25?'extreme angst':fnow.fgv<45?'angst':fnow.fgv<55?'neutraal':fnow.fgv<75?'hebzucht':'extreme hebzucht'} (tegendraads)`:BX.newsNow?`Nieuwskoppen: ${BX.newsNow.p} positief, ${BX.newsNow.n} negatief (tegendraads)`:'Geen nieuwsdata bij deze koersbron'],
+    [fnow.eco,`${fnow.ecoUp} van ${fnow.ecoN} munten boven hun 100-daags gemiddelde (marktbreedte)`],[avgLuck,'Willekeurig, per bot en per week anders']]:[];
+  $('#bFac').innerHTML=FAC.map(([k,l],i)=>{const [v,t]=ft[i]||[null,''],has=v!=null&&isFinite(v),col=has?(v>.2?'#ff6b5e':v<-.2?'#3ddc84':'#ffd166'):'#5b6470';return`<div class="ft">${gauge(has?v:0,col)}<b>${l}</b><div class="v" style="color:${col}">${has?(v>.2?'Kopen':v<-.2?'Verkopen':'Houden')+' · '+(v>=0?'+':'−')+Math.round(Math.abs(v)*100)+'%':'Geen data'}</div><small>${esc(t)}</small></div>`}).join('');
+  // bot cards
+  const dca=rb.dca,order=BOTS.map(b=>b.id).sort((a,b2)=>rb[b2].value-rb[a].value);
+  $('#bBots').innerHTML=order.map((id,ri)=>{const b=BOTS.find(x=>x.id===id),r=rb[id],k=rk[id],ret=(r.value/r.inv-1)*100,lw=r.eq[r.eq.length-1].w,deal=dca.avg>0&&r.avg>0?(1-r.avg/dca.avg)*100:NaN,lastSell=r.tr.filter(x=>x.side==='v').pop(),wkNow=r.eq[r.eq.length-1].t;
+    const dec=lastSell&&lastSell.t===wkNow?['v',`Verkoopt 80% (${fe(lastSell.amt)}) en koopt ${fe(lw.amt)}`]:lw.amt>=5?['k',`Koopt ${fe(lw.amt)} (score ${lw.s>=0?'+':'−'}${Math.round(Math.abs(lw.s)*100)}%)`]:['s',`Spaart deze week (score ${lw.s>=0?'+':'−'}${Math.round(Math.abs(lw.s)*100)}%)`];
+    return`<article class="bot" style="--bc:${b.c}"><span class="rank">#${ri+1}</span><div class="tp">${glyph(b.g,b.c)}<div><h3>${b.n}</h3><div class="bs">${b.r}</div></div></div>
+     <div><div class="bval num">${fe(r.value)}</div><div class="num ${ret>=0?'up':'dn'}" style="font-weight:700">${pc(ret)} op ${fe(r.inv)} inleg</div></div>
+     <div class="bdec ${dec[0]}">${live?'Deze week':'Laatste week'}: ${dec[1]}</div>
+     <div class="kp num"><div><small>Gem. aankoopkoers</small>${r.avg?fp(r.avg):'–'}</div><div><small>Deal vs. vast bedrag</small><span class="${deal>=0?'up':'dn'}">${isFinite(deal)?(deal>=0?nf(deal,{maximumFractionDigits:1})+'% goedkoper':nf(-deal,{maximumFractionDigits:1})+'% duurder'):'–'}</span></div><div><small>In kas (gespaard)</small>${fe(r.cash)}</div><div><small>Winst verkopen</small>${fe(r.real)}</div></div>
+     <div class="wb">${FAC.map(([fk,fl])=>`<span>${fl.replace(' & sentiment','')}</span><i style="width:${Math.round(b.w[fk]*100)}%"></i><span>${Math.round(b.w[fk]*100)}%</span>`).join('')}</div>
+     <div class="bs">Koopkracht ×${nf(b.k)} · verkoopt 80% bij +${Math.round(b.tg*100)}% als de score negatief is · minimaal €5 per order</div>
+     <div class="plat num">Bitvavo (0,25%): <b style="color:#fff">${fe(r.value)}</b><br>Kraken Pro (0,80%): <b style="color:#fff">${fe(k.value)}</b> · ${fe(r.value-k.value)} minder door kosten</div></article>`}).join('');
+  drawEq();
+  // real plan
+  const fol=bs.follow,fb=BOTS.find(x=>x.id===fol);let amt,why;const price=last;
+  if(live){const lw=wk[wk.length-1];if(fol==='dca')amt=W;else if(fol==='gem')amt=BOTS.reduce((a,b)=>a+rb[b.id].eq[rb[b.id].eq.length-1].w.amt,0)/BOTS.length;else amt=rb[fol].eq[rb[fol].eq.length-1].w.amt;$('#bInsH').textContent=`Week ${wk.length} · ${dlong(lw)}`}
+  else{const pv=b=>{if(!fnow)return W;const lk=rng(hash(b.id+ymd(start)))()*2-1;let s=0;for(const [k] of FAC)s+=b.w[k]*(k==='luck'?lk:fnow[k]);s=Math.max(-1,Math.min(1,s));return Math.max(0,Math.min(W,W*(1+b.k*s)))};
+    amt=fol==='dca'?W:fol==='gem'?BOTS.reduce((a,b)=>a+pv(b),0)/BOTS.length:pv(fb);$('#bInsH').textContent=`Voorproef voor week 1 · ${dlong(start)} (berekend met de koers van nu)`}
+  BX.instr={amt,price,sym:ctx.sym};
+  $('#bIns').textContent=amt>=5?`Koop ${fe(amt)} ${ctx.sym}`:`Deze week niet kopen: ${fe(W)} naar je spaarpot`;
+  $('#bInsSub').textContent=amt>=5?`≈ ${fq(amt*(1-FEES.bv.f)/price)} ${ctx.sym} à ${fp(price)} op Bitvavo, na 0,25% kosten (${fe(amt*FEES.bv.f)}).${fol!=='dca'?' Wat een bot niet uitgeeft, gaat naar de spaarpot en kan een latere week extra kopen.':''}`:'Een bot spaart als de factoren negatief zijn; het gespaarde geld koopt later extra bij als het gunstiger is.';
+  $('#bRec').hidden=!(amt>=5);$('#bLnk').href=`https://account.bitvavo.com/markets/${ctx.sym}-EUR`;
+  const nx=[];let t0=live?wk[wk.length-1]+7*864e5:start;for(let i=0;i<5;i++)nx.push(t0+i*7*864e5);
+  $('#bSch').innerHTML=nx.map((t,i)=>`<div><span>${esc(dlong(t))}</span><b>${fe(W)}${i===0?' · volgende':''}</b></div>`).join('');
+  const realSym=S.real.pos.filter(x=>x.sym===ctx.sym),rv=realSym.reduce((a,x)=>a+x.qty*price,0),rc=realSym.reduce((a,x)=>a+x.cost,0);
+  $('#bSchN').textContent=`Elke vrijdag zet je ${fe(W)} opzij (${fe(W*52)} per jaar). ${realSym.length?`Je echte ${ctx.sym}-posities: ${fe(rv)} waard op ${fe(rc)} inleg.`:`Nog geen echte ${ctx.sym}-posities vastgelegd.`}`;
+  // success per factor
+  const now2=last,trades=[];for(const b of BOTS)for(const t of rb[b.id].tr)if(t.side==='k')trades.push({...t,r:now2/t.pr-1});
+  const mine=[];for(const [bk,src] of [[S.paper,'Oefen'],[S.real,'Echt']])for(const e of bk.log){if(e.t!=='Koop'||!CM[e.sym])continue;const dd=e.sym===ctx.sym?ctx.d:dailyOf(e.sym);if(!dd||dd.length<30)continue;const f=facAt(+e.ts,{...ctx,d:dd});const cur=P[e.sym]&&P[e.sym].p;mine.push({e,src,f,r:cur&&e.p?cur/e.p-1:NaN})}
+  const all=[...trades,...mine.filter(m=>m.f&&isFinite(m.r)).map(m=>({f:m.f,luck:0,r:m.r,mine:1}))];
+  $('#bSucN').textContent=`Over ${trades.length} aankopen van de bots${mine.length?` en ${mine.length} van jou`:''}: hoe deden aankopen het als een factor "kopen" zei, tegenover als hij "niet kopen" zei? Rendement gemeten tot de koers van nu. Een factor met voorspellende kracht laat een groot positief verschil zien; bij geluk hoort het verschil rond nul te liggen.`;
+  const rows=FAC.map(([k,l])=>{const val=t=>k==='luck'?(t.mine?null:t.luck):k==='news'&&!t.f.newsOk?null:t.f[k];const pos=all.filter(t=>{const v=val(t);return v!=null&&v>.2}),neg=all.filter(t=>{const v=val(t);return v!=null&&v<-.2});
+    const av=a=>a.length?a.reduce((x,t)=>x+t.r,0)/a.length*100:NaN,win=a=>a.length?a.filter(t=>t.r>0).length/a.length*100:NaN,ap=av(pos),an=av(neg),ed=isFinite(ap)&&isFinite(an)?ap-an:NaN;return{l,pos,neg,ap,an,ed,wp:win(pos)}});
+  const mxE=Math.max(1,...rows.map(r=>Math.abs(r.ed)||0));
+  $('#bSuc').innerHTML='<thead><tr><th>Factor</th><th>Zei kopen</th><th>Daarvan winst</th><th>Gem. rendement</th><th>Zei niet kopen</th><th>Gem. rendement</th><th>Voorspellende kracht</th></tr></thead><tbody>'+rows.map(r=>`<tr><td><b>${r.l}</b></td><td>${r.pos.length}×</td><td>${isFinite(r.wp)?Math.round(r.wp)+'%':'–'}</td><td class="${r.ap>=0?'up':'dn'}">${isFinite(r.ap)?pc(r.ap):'–'}</td><td>${r.neg.length}×</td><td class="${r.an>=0?'up':'dn'}">${isFinite(r.an)?pc(r.an):'–'}</td><td><span class="edge"><i style="width:${isFinite(r.ed)?Math.max(4,Math.abs(r.ed)/mxE*90):0}px;background:${r.ed>=0?'#3ddc84':'#ff6b5e'}"></i><span class="${r.ed>=0?'up':'dn'}">${isFinite(r.ed)?(r.ed>=0?'+':'−')+nf(Math.abs(r.ed),{maximumFractionDigits:1})+' pt':'te weinig data'}</span></span></td></tr>`).join('')+'</tbody>';
+  $('#bMine').innerHTML='<thead><tr><th>Datum</th><th>Munt</th><th>Soort</th><th>Aankoop</th><th>Nu</th><th>Resultaat</th><th>Wisk · Gesch · Cyclus · Nieuws · Econ · Geluk</th></tr></thead><tbody>'+(mine.length?mine.slice(0,40).map(m=>{const cur=P[m.e.sym]&&P[m.e.sym].p;return`<tr><td>${esc(fmtWhen(+m.e.ts))}</td><td><b>${esc(m.e.sym)}</b></td><td>${m.src}</td><td>${fp(+m.e.p)}<small>${fe(+m.e.eur)}</small></td><td>${cur?fp(cur):'–'}</td><td class="${m.r>=0?'up':'dn'}">${isFinite(m.r)?pc(m.r*100):'–'}</td><td>${m.f?FAC.map(([k])=>k==='luck'?'<span class="fch n">–</span>':fchip(k==='news'&&!m.f.newsOk?null:m.f[k])).join(''):'<small>geen koershistorie</small>'}</td></tr>`}).join(''):`<tr><td colspan="7" class="mute">Nog geen aankopen. Zodra je oefen- of echte aankopen vastlegt, zie je hier per aankoop welke factoren toen kopen (K), houden (H) of verkopen (V) zeiden en hoe het afliep.</td></tr>`)+'</tbody>';
+  const lg=[];for(const b of BOTS)for(const t of rb[b.id].tr)lg.push({...t,b});lg.sort((a,b2)=>b2.t-a.t);
+  $('#bLog').innerHTML='<thead><tr><th>Datum</th><th>Bot</th><th>Actie</th><th>Bedrag</th><th>Koers</th><th>Nu</th><th>Wisk · Gesch · Cyclus · Nieuws · Econ · Geluk</th></tr></thead><tbody>'+lg.slice(0,15).map(t=>`<tr><td>${esc(dlong(t.t))}</td><td><b style="color:${t.b.c}">${t.b.n}</b></td><td>${t.side==='k'?'Koopt':'Verkoopt 80%'}</td><td>${fe(t.amt)}</td><td>${fp(t.pr)}</td><td class="${last>=t.pr?'up':'dn'}">${pc((last/t.pr-1)*100)}</td><td>${fchips(t.f,t.luck)}</td></tr>`).join('')+'</tbody>'}
+$('#bRec').addEventListener('click',()=>{const I=BX.instr;if(!I||!(I.amt>=5))return;S.settings.mode='real';save();renderAll();$('#rSym').value=I.sym;$('#rQty').value=+(I.amt*(1-FEES.bv.f)/I.price).toPrecision(6);$('#rBuy').value=+I.price.toPrecision(8);updRInfo();$('#fR').scrollIntoView({behavior:'smooth',block:'center'});toast('Controleer aantal en koers met je order op Bitvavo en klik dan op Positie toevoegen.',1)});
+const eqc=$('#eqc');
+function drawEq(){const R0=BX.run;if(!R0)return;const W2=eqc.clientWidth,H2=eqc.clientHeight,dpr=window.devicePixelRatio||1;if(!W2)return;eqc.width=Math.round(W2*dpr);eqc.height=Math.round(H2*dpr);const g=eqc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W2,H2);
+  const {rb,wk}=R0,n=wk.length,L=8,Rr=118,T=18,B=26,cw=W2-L-Rr,ch=H2-T-B;if(n<2){g.fillStyle='#9aa4b2';g.font='600 14px Figtree,system-ui,sans-serif';g.fillText('Nog te weinig weken voor een grafiek.',L,40);return}
+  const ser=[...BOTS.map(b=>({n:b.n,c:b.c,v:rb[b.id].eq.map(e=>e.v)})),{n:'Vast bedrag',c:'#9aa4b2',v:rb.dca.eq.map(e=>e.v),dash:[6,4]},{n:'Inleg',c:'#5b6470',v:rb.dca.eq.map(e=>e.inv),dash:[2,4]}];
+  let mx=0;for(const s3 of ser)for(const v of s3.v)mx=Math.max(mx,v);mx*=1.06;const x=i=>L+i/(n-1)*cw,y=v=>T+ch-v/mx*ch;
+  g.font='600 12px Figtree,system-ui,sans-serif';g.strokeStyle='#232a35';g.fillStyle='#9aa4b2';g.lineWidth=1;
+  for(let i=0;i<=4;i++){const v=mx*i/4,yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(L,yy);g.lineTo(L+cw,yy);g.stroke();if(i){g.textAlign='left';g.fillText('€'+nf(v,{maximumFractionDigits:0}),L+4,yy-5)}}
+  g.textAlign='center';for(let i=0;i<5;i++){const k=Math.round((n-1)*i/4);const D=new Date(wk[k]);g.fillText(`${D.getDate()} ${MON[D.getMonth()]} ${String(D.getFullYear()).slice(2)}`,Math.min(Math.max(x(k),L+30),L+cw-30),H2-8)}
+  const ends=[];for(const s3 of ser){g.beginPath();s3.v.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=s3.c;g.lineWidth=s3.dash?1.6:2.4;g.setLineDash(s3.dash||[]);g.stroke();g.setLineDash([]);ends.push({y:y(s3.v[n-1]),s:s3})}
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;g.textAlign='left';for(const e of ends){g.fillStyle=e.s.c;g.fillText(e.s.n,L+cw+6,Math.min(H2-B,e.y+4))}
+  if(BX.hover>=0&&BX.hover<n){const i=BX.hover,xx=Math.round(x(i))+.5;g.strokeStyle='#eef1f5';g.globalAlpha=.35;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,T+ch);g.stroke();g.globalAlpha=1;
+    const lines=[dlong(wk[i]),...ser.map(s3=>`${s3.n}: ${fe(s3.v[i])}`)];const tw=Math.max(...lines.map(t=>g.measureText(t).width))+18,th=lines.length*16+10,bx=Math.min(Math.max(L,xx+10),L+cw-tw);
+    g.fillStyle='rgba(14,17,22,.94)';g.fillRect(bx,T,tw,th);g.strokeStyle='#2a313c';g.strokeRect(bx+.5,T+.5,tw-1,th-1);lines.forEach((t,j)=>{g.fillStyle=j===0?'#fff':ser[j-1].c;g.fillText(t,bx+9,T+18+j*16)})}}
+eqc.addEventListener('pointermove',e=>{const R0=BX.run;if(!R0)return;const r=eqc.getBoundingClientRect(),n=R0.wk.length,cw=r.width-8-118;const i=Math.round((e.clientX-r.left-8)/cw*(n-1));BX.hover=i>=0&&i<n?i:-1;drawEq()});
+eqc.addEventListener('pointerleave',()=>{BX.hover=-1;drawEq()});
+new ResizeObserver(()=>drawEq()).observe(eqc);
+setInterval(()=>{if(BX.ctx&&!document.hidden)renderBots()},60000);
+
 /* ---------- installeren als app (laptop en telefoon) ---------- */
 let instEv=null;
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
@@ -745,7 +950,7 @@ $('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();
 
 /* ---------- start ---------- */
 loadLocal();buildTfs();buildFavs();renderAll();
-detect().then(()=>{setSrc();updFavs();renderAll();ensureView();if(!live)startCG();const r=$('#rSym');if(P[r.value])$('#rBuy').value=+P[r.value].p.toPrecision(8);updRInfo()});
+detect().then(()=>{setSrc();updFavs();renderAll();ensureView();if(!live)startCG();setTimeout(loadBots,1500);const r=$('#rSym');if(P[r.value])$('#rBuy').value=+P[r.value].p.toPrecision(8);updRInfo()});
 initDb();
 }
 </script>
