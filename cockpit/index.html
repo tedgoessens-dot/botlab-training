@@ -93,7 +93,7 @@ body.dashv .top{background:#04060c;border-bottom:1px solid rgba(90,140,255,.2)}b
 <section class="dsh" id="dash" aria-label="Dashboard echt geld"><div class="dw">
   <div class="dhero">
     <div><div class="mu" style="font-size:14px">Waarde van je echte portefeuille</div><div class="dbig dm" id="dVal">€ 0,00</div><div class="dm" id="dPL" style="margin-top:8px;font-size:17px"></div></div>
-    <div class="dk"><div class="t"><small style="color:#ffb3ba">Testpot echt geld</small><b class="dm" id="dTp">€ 50,00</b><small id="dTps" style="color:#ffb020"></small></div><div><small>Start weekplan</small><b class="dm" id="dSt"></b><small id="dSts" style="color:#ffb020"></small></div><div><small>Weekbedrag</small><b class="dm" id="dWk"></b><small id="dWks"></small></div></div>
+    <div class="dk"><div><small>Munt van je plan en de bots</small><select id="dSym" aria-label="Munt van je plan en de bots" style="margin-top:4px;min-height:40px;font-weight:700"></select></div><div class="t"><small style="color:#ffb3ba">Testpot echt geld</small><b class="dm" id="dTp">€ 50,00</b><small id="dTps" style="color:#ffb020"></small></div><div><small>Start weekplan</small><b class="dm" id="dSt"></b><small id="dSts" style="color:#ffb020"></small></div><div><small>Weekbedrag</small><b class="dm" id="dWk"></b><small id="dWks"></small></div></div>
   </div>
   <div class="dg">
     <div class="dp s8"><div class="dh"><h2>Live arena</h2><span style="display:flex;align-items:center;gap:8px"><i class="lv" id="dLv"></i><span id="dLvT">bots handelen in de schaduw op de live koers</span></span><button class="zb" data-z aria-label="Paneel in- of uitzoomen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9 7M2 14l5-5"/></svg></button></div>
@@ -528,7 +528,7 @@ function onMsg(m){
   if(k==null)for(const [id,p] of pend)if(p.a===m.action&&(!m.market||p.m===m.market)&&(!m.interval||p.iv===m.interval)){k=id;break}
   if(k==null)return;const p=pend.get(k);pend.delete(k);clearTimeout(p.t);if(m.errorCode)p.rej(new Error(m.error||'fout'));else p.res(m.response)}
 async function rpc(o,ms=8000){const w=await wsConn();return new Promise((res,rej)=>{const id=++rid,t=setTimeout(()=>{pend.delete(id);rej(new Error('time-out'))},ms);pend.set(id,{res,rej,t,a:o.action,m:o.market,iv:o.interval});w.send(JSON.stringify({...o,requestId:id}))})}
-function sub(){if(!ws||ws.readyState!==1)return;const want=[...new Set([...S.settings.favs,S.settings.sel,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])].filter(s=>MK.has(s)).map(s=>s+'-EUR');const key=want.join();if(!want.length||key===subd)return;subd=key;try{ws.send(JSON.stringify({action:'subscribe',channels:[{name:'ticker',markets:want}]}))}catch(e){}}
+function sub(){if(!ws||ws.readyState!==1)return;const want=[...new Set([...S.settings.favs,S.settings.sel,S.settings.bot.sym,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])].filter(s=>MK.has(s)).map(s=>s+'-EUR');const key=want.join();if(!want.length||key===subd)return;subd=key;try{ws.send(JSON.stringify({action:'subscribe',channels:[{name:'ticker',markets:want}]}))}catch(e){}}
 function applyT(r){for(const x of r){const m=String(x.market||'');if(!m.endsWith('-EUR'))continue;const s=m.slice(0,-4);if(!CM[s])continue;const p=+x.last,o=+x.open;if(p>0){MK.add(s);P[s]={p,o:o>0?o:p}}}}
 async function detect(){try{const r=await rpc({action:'getTicker24h'},6000);if(Array.isArray(r)&&r.length){live=true;applyT(r);sub()}}catch(e){live=false}detected=true;SRC=live?'bv':'sim';document.body.classList.toggle('live',live);if(!live)initSim()}
 const pay=r=>{let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}
@@ -847,7 +847,7 @@ $('#mOk').addEventListener('click',()=>{const c=[...document.querySelectorAll('#
 
 /* ---------- klok ---------- */
 let tc=0;
-async function pollSel(){if(!live)return;const s=S.settings.sel;if(!MK.has(s))return;try{const r=await rpc({action:'getTickerPrice',market:s+'-EUR'},3000);const p=+(r&&r.price);if(p>0){P[s]=P[s]||{o:p};P[s].p=p}}catch(e){}}
+async function pollSel(){if(!live)return;for(const s of new Set([S.settings.sel,S.settings.bot.sym])){if(!MK.has(s))continue;try{const r=await rpc({action:'getTickerPrice',market:s+'-EUR'},3000);const p=+(r&&r.price);if(p>0){P[s]=P[s]||{o:p};P[s].p=p}}catch(e){}}}
 function simTick(){const sp=S.settings.speed||1;for(const s of new Set([...S.settings.favs,S.settings.sel,...S.paper.pos.map(x=>x.sym),...S.real.pos.map(x=>x.sym)])){const q=P[s];if(!q)continue;q.p*=Math.exp(.0006*Math.sqrt(sp)*gs(tick$))}}
 async function tick(){if(!detected)return;tc++;
   if(live){pollSel();if(tc%10===0){rpc({action:'getTicker24h'},6000).then(r=>{if(Array.isArray(r))applyT(r)}).catch(()=>{})}sub();
@@ -1076,7 +1076,9 @@ function renderDashLive(){buildArena();const sh=shadow(),sym=sh.sym,q=P[sym],Pp=
   // bitvavo
   const ok=SRC==='bv'&&ws&&ws.readyState===1;$('#dBvL').className='lv'+(ok?'':' off');$('#dBvT').textContent=ok?'Realtime koersen verbonden':SRC==='cg'?'Via CoinGecko (Claude laat geen directe beursverbinding toe)':'Geen live verbinding';
   $('#dCp').textContent=P[S.settings.bot.sym]?fp(P[S.settings.bot.sym].p):'–';const qq=P[S.settings.bot.sym];if(qq){const c24=(qq.p/qq.o-1)*100,el=$('#dCc');el.textContent=pc(c24)+' · 24 uur';el.style.color=c24>=0?'#22e39a':'#ff4d5e'}}
-function renderDashSlow(){if(!dashOn())return;const sym=S.settings.bot.sym;ensure(sym,baseOf('dag')).then(drawDash);$('#dCh').textContent=`${CM[sym].n} · ${sym}/EUR`;
+function fillDSym(){const el=$('#dSym');if(!el.options.length)el.innerHTML=COINS.map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('');if(document.activeElement!==el)el.value=S.settings.bot.sym}
+$('#dSym').addEventListener('change',e=>{const v=e.target.value;if(!CM[v])return;S.settings.bot.sym=v;const sh=S.settings.shadow;if(sh&&sh.sym!==v){S.settings.shadow=null;DB.P=[];DB.k=0;DB.last=[{},{},{},{},{}]}shadow();save();BX.ctx=null;BX.newsTried=false;loadBots();const bc=$('#brC');if([...bc.options].some(o=>o.value===v+'-EUR'))bc.value=v+'-EUR';$('#brA').value='';updBrA();if(live&&MK.has(v)){rpc({action:'getTickerPrice',market:v+'-EUR'},3000).then(r=>{if(r&&+r.price>0){P[v]=P[v]||{o:+r.price};P[v].p=+r.price}}).catch(()=>{});sub()}renderDashLive();renderDashSlow();toast(`Plan en bots staan nu op ${CM[v].n} (${v}). De schaduwhandel begint opnieuw met € 10 per bot.`)});
+function renderDashSlow(){if(!dashOn())return;fillDSym();const sym=S.settings.bot.sym;ensure(sym,baseOf('dag')).then(drawDash);$('#dCh').textContent=`${CM[sym].n} · ${sym}/EUR`;
   // plan
   $('#dPh').textContent=$('#bInsH').textContent||'Weekplan';$('#dPi').textContent=$('#bIns').textContent||'–';$('#dPs').textContent=$('#bInsSub').textContent||'';$('#dPl').href=`https://account.bitvavo.com/markets/${sym}-EUR`;$('#dPr').hidden=!(BX.instr&&BX.instr.amt>=5);
   // meter
