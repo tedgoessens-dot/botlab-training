@@ -127,4 +127,6 @@ De **adviesmeter** rekent 10 bekende handelsmethodes door (200-daags gemiddelde,
 
 Op de iPhone: open de link in Safari, tik op Deel en kies **Zet op beginscherm**.
 
+Bij elk openen toont de app een **koersoverzicht** van je favorieten (koers, 24 uur en verschil sinds je vorige bezoek). Met **koersalarmen** stel je een vaste koers in (stijgt boven / daalt onder); zodra die geraakt wordt krijg je een melding met de realtime koers, zolang de app open staat. Optioneel krijg je elke 15, 30 of 60 minuten een koersoverzicht als melding.
+
 Op je laptop (Windows of Mac): open de link in Chrome of Edge en klik op **Installeer als app** bovenaan in de cockpit, of op het installeer-icoon rechts in de adresbalk. De cockpit opent dan in een eigen venster met realtime koersen van Bitvavo. Op een Mac met Safari: Archief → Voeg toe aan Dock.

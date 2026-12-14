@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef1f5);--mute:light-dark(#59626e,#9aa4b2);--line:light-dark(#e2e6eb,#262c35);--card:light-dark(#f4f6f9,#151a21);--blue:#0a5cff;--red:#e6261f;--amber:#ffb400;--green:#00a05a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:20px;margin:28px 0 10px}
 .w{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -52,7 +52,7 @@ pre,.scroll{overflow-x:auto}
 </style>
 <header class="top"><div class="w">
   <div><h1 class="brand">Crypto Cockpit</h1><div class="src" id="src">Verbinden met de koersen…</div></div>
-  <div class="hd"><button class="inst" id="inst" hidden>Installeer als app</button><div class="seg" role="group" aria-label="Modus"><button id="mOef" aria-pressed="true">Oefenen</button><button id="mReal" aria-pressed="false">Echt geld</button></div></div>
+  <div class="hd"><button class="inst" id="ovw">Koersoverzicht</button><button class="inst" id="inst" hidden>Installeer als app</button><div class="seg" role="group" aria-label="Modus"><button id="mOef" aria-pressed="true">Oefenen</button><button id="mReal" aria-pressed="false">Echt geld</button></div></div>
 </div></header>
 <div class="banner"><div class="w">Echt geld: deze app plaatst zelf geen orders. Jij voert elke order uit op Bitvavo; hier volg je je posities, winstdoelen en de 20/80-verdeling.</div></div>
 
@@ -130,6 +130,37 @@ pre,.scroll{overflow-x:auto}
     <div class="free" id="rFree"></div>
     <button class="pri" id="pGo">Koop met dit plan (oefenen)</button>
   </aside>
+</div></section>
+
+<style>
+.alr{padding-block:4px 24px}.alr p{margin:6px 0 14px;max-width:75ch}
+.alg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:12px}@media(max-width:980px){.alg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media(max-width:640px){.alg{grid-template-columns:minmax(0,1fr)}}
+.alg form,.alg .card{display:grid;gap:10px;align-content:start}.alg label{display:grid;gap:4px;font-weight:600;font-size:15px}.alg label.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.ar{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px}
+.ar b{font-size:16px}.ar .acts{grid-column:2/-1}.ar small{display:block;color:var(--mute);font-size:13px}.ar .acts button{min-height:40px;padding:0 10px;font-size:14px}
+.badge.hit{background:var(--ink);color:var(--bg)}
+#brief table{width:100%}#brief td small{display:block;color:var(--mute);font-size:12px}#brief th,#brief td{padding:8px 6px}
+</style>
+<section class="alr"><div class="w">
+  <h2>Koersalarmen &amp; meldingen</h2>
+  <p class="mute">Zet een alarm op een vaste koers. Zodra die geraakt wordt, krijg je een melding met de realtime koers. Alarmen gaan alleen af op echte koersen, en alleen zolang de app open staat (ook op de achtergrond van je laptop).</p>
+  <div class="alg">
+    <form id="fA" class="card">
+      <h3 style="margin:0">Nieuw alarm</h3>
+      <div class="g2"><label>Munt<select id="aS"></select></label><label>Wanneer<select id="aD"><option value="boven">Stijgt boven</option><option value="onder">Daalt onder</option></select></label></div>
+      <label>Koers (€)<input id="aV" type="number" inputmode="decimal" min="0" step="any"></label>
+      <div class="mute" style="font-size:14px" id="aInfo"></div>
+      <button class="pri" type="submit">Alarm zetten</button>
+    </form>
+    <div class="card">
+      <h3 style="margin:0">Meldingen</h3>
+      <div class="mute" style="font-size:14px" id="nfSt"></div>
+      <button id="nfBtn" class="pri" hidden>Meldingen aanzetten</button>
+      <label>Koersoverzicht als melding<select id="bEv"><option value="0">Uit</option><option value="15">Elke 15 minuten</option><option value="30">Elke 30 minuten</option><option value="60">Elk uur</option></select></label>
+      <label class="chk"><input type="checkbox" id="bOpen"> Koersoverzicht tonen bij openen</label>
+    </div>
+    <div class="card"><h3 style="margin:0">Je alarmen</h3><div id="alList"></div></div>
+  </div>
 </div></section>
 
 <style>
@@ -265,6 +296,15 @@ td small{display:block;color:var(--mute);font-size:13px}
   <div id="ml" class="ml"></div>
   <div class="acts"><button class="pri" id="mOk">Opslaan</button><button id="mX">Annuleren</button></div>
 </div></div>
+<div id="brief" class="mod" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="bH">
+  <h2 id="bH">Koersoverzicht</h2>
+  <div class="mute num" id="bT" style="margin-top:-6px"></div>
+  <div class="mute" id="bPrev" style="font-size:14px"></div>
+  <div class="scroll"><table class="num" id="bTbl"></table></div>
+  <div id="bAl" style="font-size:14px"></div>
+  <label class="auto" style="font-weight:600"><input type="checkbox" id="bOpen2"> Elke keer tonen bij openen</label>
+  <div class="acts"><button class="pri" id="bGo">Naar de cockpit</button></div>
+</div></div>
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -275,7 +315,7 @@ const CM=Object.fromEntries(COINS.map(c=>[c[0],{s:c[0],n:c[1],b:c[2]}]));
 const TFS=[['sec','Sec'],['min','Min'],['uur','Uur'],['dag','Dag'],['week','Week'],['maand','Maand'],['jaar','Jaar'],['alles','Alles']];
 const WSU='wss://ws.bitvavo.com/v2/',FEE=.0025,LS='cryptoCockpit.v1';
 const MK=new Set();
-const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1,ct:'ha',hz:'dag'},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
+const DEF={settings:{favs:['BTC','ETH','NIGHT','SOL','XRP','ADA','DOGE','LINK','AVAX','DOT'],sel:'BTC',tf:'uur',stake:100,target:20,split:80,risk:5,auto:true,mode:'oefen',speed:1,ct:'ha',hz:'dag',alerts:[],briefOpen:true,briefEvery:0},paper:{start:1000,cash:1000,pos:[],log:[]},real:{pos:[],log:[]}};
 let S=JSON.parse(JSON.stringify(DEF)),live=false,detected=false,SRC='sim';
 const CGID={BTC:'bitcoin',ETH:'ethereum',NIGHT:'midnight-3',SOL:'solana',XRP:'ripple',ADA:'cardano',DOGE:'dogecoin',DOT:'polkadot',LINK:'chainlink',AVAX:'avalanche-2',LTC:'litecoin',BNB:'binancecoin',TRX:'tron',XLM:'stellar',ATOM:'cosmos',NEAR:'near',UNI:'uniswap',AAVE:'aave',ARB:'arbitrum',OP:'optimism',SUI:'sui',PEPE:'pepe',SHIB:'shiba-inu',HBAR:'hedera-hashgraph',ICP:'internet-computer',FET:'fetch-ai',INJ:'injective-protocol',ALGO:'algorand',XTZ:'tezos',POL:'polygon-ecosystem-token',TON:'the-open-network'};
 const CGINV=Object.fromEntries(Object.entries(CGID).map(([k,v])=>[v,k]));
@@ -297,7 +337,7 @@ const stopP=x=>x.part?x.buy:x.buy*(1-x.risk/100);
 /* ---------- opslag ---------- */
 function clean(){const st=S.settings;st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(s=>CM[s]).filter((s,i,a)=>a.indexOf(s)===i).slice(0,10);if(!st.favs.length)st.favs=DEF.settings.favs.slice();
   if(!st.night){st.night=1;if(!st.favs.includes('NIGHT')){if(st.favs.length>=10)st.favs.pop();st.favs.splice(Math.min(2,st.favs.length),0,'NIGHT')}}
-  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';if(!['c','ha','l'].includes(st.ct))st.ct='ha';if(!['uur','dag','week','maand','jaar'].includes(st.hz))st.hz='dag';
+  if(!CM[st.sel])st.sel=st.favs[0];if(!TFS.some(t=>t[0]===st.tf))st.tf='uur';if(st.mode!=='real')st.mode='oefen';if(!['c','ha','l'].includes(st.ct))st.ct='ha';if(!['uur','dag','week','maand','jaar'].includes(st.hz))st.hz='dag';st.alerts=(Array.isArray(st.alerts)?st.alerts:[]).filter(x=>x&&CM[x.sym]&&+x.v>0&&(x.dir==='boven'||x.dir==='onder')).map(x=>({...x,v:+x.v})).slice(0,30);st.briefOpen=st.briefOpen!==false;if(![0,15,30,60].includes(+st.briefEvery))st.briefEvery=0;st.briefEvery=+st.briefEvery;
   for(const k of ['stake','target','split','risk','speed']){st[k]=+st[k];if(!isFinite(st[k])||st[k]<=0)st[k]=DEF.settings[k]}
   for(const b of [S.paper,S.real]){b.pos=(Array.isArray(b.pos)?b.pos:[]).filter(x=>x&&CM[x.sym]&&+x.qty>0&&+x.buy>0).map(x=>({...x,qty:+x.qty,buy:+x.buy,cost:+x.cost||x.qty*x.buy,tgt:+x.tgt||20,split:+x.split||80,risk:+x.risk||5}));b.log=Array.isArray(b.log)?b.log.filter(x=>x&&CM[x.sym]).slice(0,200):[]}
   S.paper.cash=+S.paper.cash;if(!isFinite(S.paper.cash))S.paper.cash=S.paper.start=1000}
@@ -586,7 +626,7 @@ function renderLog(){const b=book(),h='<thead><tr><th>Tijd</th><th>Munt</th><th>
 function fillSel(el){const v=el.value;el.innerHTML=S.settings.favs.map(s=>`<option value="${s}">${s} · ${CM[s].n}</option>`).join('')+'<optgroup label="Overige">'+COINS.filter(c=>!S.settings.favs.includes(c[0])).map(c=>`<option value="${c[0]}">${c[0]} · ${c[1]}</option>`).join('')+'</optgroup>';el.value=CM[v]?v:S.settings.sel}
 function updOInfo(){const s=$('#oSym').value,p=P[s]&&P[s].p,a=+$('#oAmt').value,st=S.settings;$('#oInfo').textContent=p&&a>0?`≈ ${fq(a*(1-FEE)/p)} ${s} à ${fp(p)} · doel ${fp(p*(1+st.target/100))} (+${st.target}%), daar verkoop je ${st.split}% · stop ${fp(p*(1-st.risk/100))}`:'Plan: +'+st.target+'% doel, '+st.split+'/'+(100-st.split)+', stop −'+st.risk+'%'}
 function updRInfo(){const s=$('#rSym').value,q=+$('#rQty').value,b=+$('#rBuy').value,st=S.settings;$('#rInfo').textContent=q>0&&b>0?`Inleg ${fe(q*b)} · doelkoers ${fp(b*(1+st.target/100))}: daar verkoop je ${fq(q*st.split/100)} ${s} (${st.split}%) · stop ${fp(b*(1-st.risk/100))}`:'Vul aantal en aankoopkoers in van je order op Bitvavo.';$('#rLink').href=`https://account.bitvavo.com/markets/${s}-EUR`}
-function renderAll(){setMode();setSrc();clean();setCt();
+function renderAll(){setMode();setSrc();clean();setCt();if(typeof renderAlerts==='function'){fillSel($('#aS'));if(!$('#aV').value&&P[$('#aS').value])$('#aV').value=+P[$('#aS').value].p.toPrecision(6);updAInfo();renderAlerts();notifState();$('#bEv').value=String(S.settings.briefEvery);$('#bOpen').checked=!!S.settings.briefOpen}
   pStake.value=S.settings.stake;pT.value=S.settings.target;pS.value=S.settings.split;pR.value=S.settings.risk;$('#auto').checked=!!S.settings.auto;$('#oStart').value=S.paper.start;$('#spd').value=String(S.settings.speed);
   if(!$('#oAmt').value)$('#oAmt').value=S.settings.stake;fillSel($('#oSym'));fillSel($('#rSym'));updOInfo();updRInfo();
   updFavs();renderHead();renderPlan();posKey='';updPos();renderLog();draw()}
@@ -632,8 +672,61 @@ async function tick(){if(!detected)return;tc++;
   else if(SRC==='sim')simTick();
   else if(SRC==='cg'){const s=S.settings.sel,ages={d1:3e5,d7:9e5,d90:36e5,d365:36e5,dmax:864e5};for(const k in ages){const d=cache[s+'|'+k];if(d&&!d.fake&&Date.now()-d.at>ages[k])ensure(s,k,true).then(draw)}if(tc%5===0){watchCG();setSrc()}}
   if(SRC!=='cg')for(const s of new Set([...S.settings.favs,S.settings.sel]))if(P[s])bump(s,P[s].p);
-  chkUpd();renderUpd();autoRules();updFavs();renderHead();updPos();if(tc%5===0)renderMeter();if(!pBuy.value)renderPlan();draw()}
+  chkUpd();renderUpd();autoRules();checkAlerts();periodic();maybeBrief();updFavs();renderHead();updPos();updAlerts();if(tc%5===0)renderMeter();if(!pBuy.value)renderPlan();draw()}
 setInterval(tick,1000);
+
+/* ---------- koersoverzicht & alarmen ---------- */
+const DAG=['zo','ma','di','wo','do','vr','za'],T0=Date.now(),LSL='cryptoCockpit.last';
+const fmtWhen=t=>{const D=new Date(t);return`${DAG[D.getDay()]} ${D.getDate()} ${MON[D.getMonth()]} ${p2(D.getHours())}:${p2(D.getMinutes())}`};
+const srcName=()=>SRC==='bv'?'realtime via Bitvavo':SRC==='cg'?'via CoinGecko':'simulatie';
+const isReal=x=>x==='bv'||x==='cg';
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+let prevSnap=null;try{prevSnap=JSON.parse(localStorage.getItem(LSL)||'null')}catch(e){}
+function snap(){if(!detected)return;try{const pr={};for(const s in P)if(P[s]&&P[s].p>0)pr[s]=P[s].p;if(Object.keys(pr).length)localStorage.setItem(LSL,JSON.stringify({t:Date.now(),src:SRC,pr}))}catch(e){}}
+setInterval(snap,60000);addEventListener('pagehide',snap);
+let briefShown=false,hiddenAt=0,lastBrief=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();snap()}else if(hiddenAt&&Date.now()-hiddenAt>30*60e3&&S.settings.briefOpen){try{prevSnap=JSON.parse(localStorage.getItem(LSL)||'null')}catch(e){}openBrief()}});
+function openBrief(){briefShown=true;const now=new Date(),ps=prevSnap&&prevSnap.pr&&(prevSnap.src===SRC||(isReal(prevSnap.src)&&isReal(SRC)))?prevSnap:null;
+  $('#bT').textContent=`${DAG[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]} · ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())} · ${srcName()}`;
+  $('#bPrev').textContent=ps?`Vergeleken met je vorige bezoek: ${fmtWhen(ps.t)}`:'Vanaf je volgende bezoek zie je hier ook wat er veranderd is sinds de vorige keer.';
+  $('#bTbl').innerHTML='<thead><tr><th>Munt</th><th>Koers</th><th>24 uur</th><th>Sinds vorige keer</th></tr></thead><tbody>'+S.settings.favs.map(s=>{const q=P[s],ch=q?(q.p/q.o-1)*100:NaN,pv=ps&&+ps.pr[s],sv=q&&pv>0?(q.p/pv-1)*100:NaN;
+    return`<tr><td><b>${s}</b><small>${CM[s].n}</small></td><td>${q?fp(q.p):'–'}</td><td class="${ch>=0?'up':'dn'}">${isFinite(ch)?pc(ch):'–'}</td><td class="${sv>=0?'up':'dn'}">${isFinite(sv)?pc(sv):'–'}</td></tr>`}).join('')+'</tbody>';
+  const act=S.settings.alerts.filter(x=>!x.hit),hit=S.settings.alerts.filter(x=>x.hit&&ps&&x.hit>ps.t);
+  $('#bAl').textContent=(hit.length?`Geraakt sinds je vorige bezoek: ${hit.map(x=>x.sym+' '+(x.dir==='boven'?'boven ':'onder ')+fp(x.v)).join(', ')}. `:'')+(act.length?`${act.length} alarm${act.length>1?'en':''} actief.`:'');
+  $('#bOpen2').checked=!!S.settings.briefOpen;$('#brief').hidden=false;$('#brief .box').scrollTop=0;$('#bGo').focus({preventScroll:true})}
+function closeBrief(){$('#brief').hidden=true;snap();prevSnap=null;try{prevSnap=JSON.parse(localStorage.getItem(LSL)||'null')}catch(e){}}
+function maybeBrief(){if(briefShown||!detected||!S.settings.briefOpen||!$('#mod').hidden)return;const el=Date.now()-T0;if(!isReal(SRC)&&el<25000)return;if(S.settings.favs.some(s=>!P[s])&&el<6000)return;openBrief()}
+$('#bGo').addEventListener('click',closeBrief);$('#brief').addEventListener('keydown',e=>{if(e.key==='Escape')closeBrief()});
+$('#ovw').addEventListener('click',openBrief);
+for(const id of ['#bOpen','#bOpen2'])$(id).addEventListener('change',e=>{S.settings.briefOpen=e.target.checked;save();$('#bOpen').checked=$('#bOpen2').checked=S.settings.briefOpen});
+$('#bEv').addEventListener('change',e=>{S.settings.briefEvery=+e.target.value;lastBrief=Date.now();save();if(S.settings.briefEvery&&inFrame)toast('In Claude verschijnt het koersoverzicht in beeld; als melding werkt het in de app op je laptop of telefoon.')});
+let actx=null;addEventListener('pointerdown',()=>{try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start();o.stop(t+.6)}catch(e){}}
+function notify(title,body,tag){try{if(inFrame||!('Notification' in window)||Notification.permission!=='granted')return;const o={body,tag,icon:'icon-192.png',badge:'icon-192.png'};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(()=>{});else new Notification(title,o)}catch(e){}}
+function notifState(){const el=$('#nfSt'),b=$('#nfBtn');if(inFrame||!('Notification' in window)){el.textContent=inFrame?'Hier in Claude verschijnen alarmen in beeld, met een geluidje. Meldingen op je scherm werken in de geïnstalleerde app op je laptop of telefoon.':'Deze browser kan geen meldingen tonen; alarmen verschijnen in beeld.';b.hidden=true;return}
+  const p=Notification.permission;el.textContent=p==='granted'?'Meldingen staan aan op dit apparaat.':p==='denied'?'Meldingen zijn geblokkeerd. Zet ze aan in de instellingen van je browser voor deze site.':'Meldingen staan nog uit op dit apparaat.';b.hidden=p!=='default'}
+$('#nfBtn').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}notifState();if(Notification.permission==='granted')notify('Crypto Cockpit','Meldingen staan aan. Je krijgt hier je koersalarmen.','test')});
+function renderAlerts(){const a=S.settings.alerts,el=$('#alList');if(!a.length){el.innerHTML='<p class="mute" style="margin:0">Nog geen alarmen. Zet er links een, bijvoorbeeld BTC daalt onder een vaste koers.</p>';return}
+  el.innerHTML=a.map(x=>`<div class="ar" data-id="${x.id}"><b>${x.sym}</b><span><span data-f="t"></span><small data-f="d"></small></span><span data-f="st"></span><span class="acts">${x.hit?'<button data-a="re">Opnieuw</button>':''}<button data-a="del" aria-label="Verwijder alarm ${x.sym}">Verwijder</button></span></div>`).join('');updAlerts()}
+function updAlerts(){for(const r of document.querySelectorAll('#alList .ar')){const x=S.settings.alerts.find(y=>y.id===r.dataset.id);if(!x)continue;const p=P[x.sym]&&P[x.sym].p;
+  r.querySelector('[data-f=t]').textContent=`${x.dir==='boven'?'Stijgt boven':'Daalt onder'} ${fp(x.v)}`;
+  r.querySelector('[data-f=d]').textContent=x.hit?`Geraakt ${fmtWhen(x.hit)} bij ${fp(x.hp)}`:p?`Nu ${fp(p)} · nog ${nf(Math.abs(x.v/p-1)*100,{maximumFractionDigits:2})}% te gaan`:'';
+  const st=r.querySelector('[data-f=st]'),k=x.hit?'hit':'on';if(st.dataset.k!==k){st.dataset.k=k;st.innerHTML=x.hit?'<span class="badge hit">Geraakt</span>':'<span class="badge loopt">Actief</span>'}}}
+function checkAlerts(){if(!isReal(SRC))return;let ch=false;for(const x of S.settings.alerts){if(x.hit)continue;const p=P[x.sym]&&P[x.sym].p;if(!p)continue;
+  if(x.dir==='boven'?p>=x.v:p<=x.v){x.hit=Date.now();x.hp=p;ch=true;const msg=`${CM[x.sym].n} ${x.dir==='boven'?'is gestegen boven':'is gedaald onder'} ${fp(x.v)}. Nu ${fp(p)}.`;toast('Koersalarm: '+msg,1);notify('Koersalarm '+x.sym,msg,'al'+x.id);beep()}}
+  if(ch){save();renderAlerts()}}
+function periodic(){const m=S.settings.briefEvery;if(!m||!isReal(SRC)||Date.now()-lastBrief<m*60e3)return;lastBrief=Date.now();const now=new Date();
+  const lines=S.settings.favs.filter(s=>P[s]).slice(0,6).map(s=>`${s} ${fp(P[s].p)} (${pc((P[s].p/P[s].o-1)*100)})`);notify(`Koersen ${p2(now.getHours())}:${p2(now.getMinutes())}`,lines.join(' · '),'brief');toast(`Koersen ${p2(now.getHours())}:${p2(now.getMinutes())}: `+lines.join(' · '))}
+function updAInfo(){const s=$('#aS').value,p=P[s]&&P[s].p,v=+$('#aV').value;$('#aInfo').textContent=p?`Nu ${fp(p)}`+(v>0?` · ${nf(Math.abs(v/p-1)*100,{maximumFractionDigits:2})}% ${v>p?'hoger':'lager'}`:''):''}
+$('#aS').addEventListener('change',()=>{const s=$('#aS').value;if(P[s])$('#aV').value=+P[s].p.toPrecision(6);updAInfo()});$('#aV').addEventListener('input',updAInfo);
+$('#fA').addEventListener('submit',e=>{e.preventDefault();const sym=$('#aS').value,dir=$('#aD').value,v=+$('#aV').value,p=P[sym]&&P[sym].p;if(!(v>0))return toast('Vul een koers in');
+  if(p&&(dir==='boven'?p>=v:p<=v))return toast(`${sym} staat nu al ${dir==='boven'?'boven':'onder'} ${fp(v)} (${fp(p)}). Kies een andere koers.`);
+  if(S.settings.alerts.length>=30)return toast('Maximaal 30 alarmen');S.settings.alerts.push({id:id6(),sym,dir,v,ts:Date.now()});save();renderAlerts();toast(`Alarm gezet: ${sym} ${dir==='boven'?'boven':'onder'} ${fp(v)}`);
+  if(!inFrame&&'Notification' in window&&Notification.permission==='default')toast('Tip: zet hieronder meldingen aan, dan krijg je het alarm ook als melding.')});
+$('#alList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.ar').dataset.id,x=S.settings.alerts.find(y=>y.id===id);if(!x)return;
+  if(b.dataset.a==='del')S.settings.alerts=S.settings.alerts.filter(y=>y!==x);else{const p=P[x.sym]&&P[x.sym].p;if(p&&(x.dir==='boven'?p>=x.v:p<=x.v))return toast('De koers staat nog voorbij dit alarm; kies een nieuwe koers.');delete x.hit;delete x.hp}
+  save();renderAlerts()});
 
 /* ---------- installeren als app (laptop en telefoon) ---------- */
 let instEv=null;
