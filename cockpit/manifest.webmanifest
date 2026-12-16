@@ -1,13 +1,13 @@
 {
-  "name": "Crypto Cockpit",
+  "name": "Crypto Cockpit · Live trading",
   "short_name": "Cockpit",
-  "description": "Live cryptokoersen, winstdoelen met de 20/80-regel, oefenen en echte posities volgen.",
+  "description": "Live cryptokoersen, trader met aan/uit-knop en handelen via Bitvavo vanuit je eigen pc.",
   "lang": "nl",
-  "start_url": "./",
+  "start_url": "./?app=live",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a5cff",
-  "theme_color": "#0a5cff",
+  "background_color": "#04060c",
+  "theme_color": "#04060c",
   "icons": [
     {
       "src": "icon-192.png",
@@ -28,5 +28,38 @@
   ],
   "display_override": [
     "standalone"
+  ],
+  "shortcuts": [
+    {
+      "name": "Trader (echt geld)",
+      "short_name": "Trader",
+      "url": "./?app=live#dTrd",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Overzicht",
+      "url": "./?app=live#dKpi",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Klassieke weergave",
+      "url": "./?app=klassiek",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
