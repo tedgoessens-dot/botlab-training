@@ -17,6 +17,9 @@ Cockpit (browser op je pc)  ──►  Bot-brug (127.0.0.1:8787, jouw pc)  ─�
 | Saldo | `GET /api/balance` | Je saldo per munt (sleutel met recht *Bekijken*) |
 | Order | `POST /api/order` | Marktorder kopen (`amountQuote` in euro) of verkopen (`amount` in munten) |
 | Logboek | `GET /api/orders` | Laatste 100 orders via de brug |
+| Trader | `GET /api/trader` | Stand van de trader: aan/uit, munten, scores, bezit, wat hij deed |
+| Trader instellen | `POST /api/trader` | Aan/uit, munten en instellingen (live aanzetten vraagt `confirmLive: true`) |
+| Trader nu | `POST /api/trader/run` | Laat de trader meteen één keer controleren |
 
 Elk verzoek heeft de toegangscode nodig (kop `X-Brug-Token`) en mag alleen komen van je cockpit-adres (`ALLOWED_ORIGINS`).
 
@@ -28,7 +31,9 @@ Elk verzoek heeft de toegangscode nodig (kop `X-Brug-Token`) en mag alleen komen
 - `MAX_ORDER_EUR=10`: maximaal € 10 per aankoop; minimaal € 5 (Bitvavo).
 - `END_DATE=2026-12-31`: daarna geen orders meer.
 - `ALLOWED_MARKETS=ALL`: alle euromarkten, of beperk tot bijvoorbeeld `BTC-EUR,ETH-EUR,NIGHT-EUR`.
-- Elke order bevestig je zelf in de cockpit; de brug plaatst nooit uit zichzelf een order.
+- Handmatige orders bevestig je zelf in de cockpit.
+- De **trader** plaatst alleen zelf orders als jij hem in het dashboard **AAN** zet. In `MODE=live` vraagt dat een extra bevestiging. Hij volgt dezelfde grenzen: budget, max per order, einddatum.
+- De trader stopt vanzelf na de einddatum, bij `MODE=uit` en na 3 fouten op rij.
 
 ## Installeren (eenmalig, ±10 minuten)
 
@@ -49,6 +54,19 @@ Elk verzoek heeft de toegangscode nodig (kop `X-Brug-Token`) en mag alleen komen
 2. Zet in `.env` `MODE=live`, sla op, sluit het brugvenster en start `start-brug.bat` opnieuw.
 3. Het dashboard toont nu **LIVE · echt geld**. Elke order vraagt een bevestiging in een rood kader.
 4. Controleer na je eerste echte order in de Bitvavo-app dat de aankoop er staat.
+
+## Trader: automatisch handelen
+
+De trader draait **in de brug**: hij blijft werken als de cockpit dicht is, zolang het zwarte venster openstaat. Je bedient hem in het dashboard (Echt geld) in het paneel **Trader**.
+
+- **Aan/uit**: de grote schakelaar. Bovenaan het dashboard staat altijd een balk: rood **LIVE · ECHT GELD** of oranje **TEST · OEFENEN**, met daarnaast *Trader AAN* of *Trader uit*.
+- **Munten**: tik je favorieten aan (maximaal 10).
+- **Werkwijze**: elke paar minuten bekijkt hij per munt de 15-minutenkoersen met 6 methodes (RSI, Bollinger, trend EMA 20/50, MACD, Heikin-Ashi, uitbraak). Score ≥ +0,33 → kopen. Verkopen bij je winstdoel, bij de stop-loss, of bij een verkoopsignaal met minstens 1% winst.
+- **Instellingen** (standaard): € 5 per aankoop, winstdoel +3%, stop-loss −5%, 80% verkopen bij het doel, max 6 orders per dag, 60 min wachten na een aankoop, max 2 aankopen per munt, elke 5 min controleren.
+- **Begin in `MODE=test`**: dan zie je wat de trader zou doen zonder geld uit te geven.
+- De trader verkoopt alleen wat hij zelf kocht. Zijn stand staat in `trader.json` (niet op GitHub).
+
+Dit is geen financieel advies. Een marktorder kun je niet terugdraaien.
 
 ## Goed om te weten
 

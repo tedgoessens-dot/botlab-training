@@ -32,3 +32,4 @@ __pycache__/
 !bridge/.env.voorbeeld
 bridge/.token
 bridge/orders.json
+bridge/trader.json
