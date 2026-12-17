@@ -152,6 +152,8 @@ const TDEF = { on: false, coins: ['BTC-EUR', 'ADA-EUR'], orderEur: 5, target: 3,
   intervalMin: 5, pos: { test: {}, live: {} }, log: [], last: {}, lastRun: 0, nextRun: 0, errors: 0, stopped: '', realized: { test: 0, live: 0 } };
 let TR = (() => { try { return { ...TDEF, ...JSON.parse(fs.readFileSync(TRF, 'utf8')) }; } catch { return { ...TDEF }; } })();
 TR.pos = { test: {}, live: {}, ...(TR.pos || {}) }; TR.realized = { test: 0, live: 0, ...(TR.realized || {}) };
+// Veiligheid: stond de trader aan in een andere stand (bijv. TEST) en draait de brug nu op LIVE, dan gaat hij uit.
+if (TR.on && TR.onMode !== CFG.mode) { TR.on = false; TR.nextRun = 0; TR.stopped = `De brug staat nu op ${CFG.mode.toUpperCase()}. Zet de trader opnieuw aan om in deze stand te handelen.`; }
 const saveTR = () => fs.writeFileSync(TRF, JSON.stringify({ ...TR, log: TR.log.slice(-300) }, null, 2));
 const FEE = 0.0025;
 const tlog = (e) => { TR.log.push({ ts: Date.now(), mode: CFG.mode, ...e }); if (TR.log.length > 300) TR.log = TR.log.slice(-300); };
@@ -270,7 +272,7 @@ async function setTrader(b) {
     if (!TR.coins.length) throw fail('Kies eerst minstens één munt.');
     if (CFG.mode === 'live' && b.confirmLive !== true) throw fail('Bevestig dat de trader met echt geld mag handelen.');
     if (CFG.mode === 'live' && !(CFG.key && CFG.secret)) throw fail('Geen API-sleutel ingesteld in .env.');
-    TR.on = true; TR.stopped = ''; TR.errors = 0; TR.nextRun = 0; tlog({ msg: `Trader AAN (${CFG.mode.toUpperCase()}) · ${TR.coins.join(', ')}` });
+    TR.on = true; TR.onMode = CFG.mode; TR.stopped = ''; TR.errors = 0; TR.nextRun = 0; tlog({ msg: `Trader AAN (${CFG.mode.toUpperCase()}) · ${TR.coins.join(', ')}` });
     console.log(`[${new Date().toLocaleTimeString('nl-NL')}] TRADER AAN · ${CFG.mode.toUpperCase()} · ${TR.coins.join(', ')}`);
   } else if (b.on === false && TR.on) {
     TR.on = false; TR.nextRun = 0; tlog({ msg: 'Trader UIT' }); console.log(`[${new Date().toLocaleTimeString('nl-NL')}] TRADER UIT`);
