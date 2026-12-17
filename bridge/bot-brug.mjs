@@ -204,14 +204,14 @@ async function runTrader(force = false) {
         else if (gain >= TR.target / 100) { frac = TR.split / 100; why = `Winstdoel +${TR.target}% gehaald (${(gain * 100).toFixed(1)}%)`; }
         else if (sig.score <= -0.33 && gain >= 0.01) { frac = TR.split / 100; why = `Verkoopsignaal en ${(gain * 100).toFixed(1)}% winst`; }
         if (frac > 0) {
-          let qty = pp.qty * frac; if (qty * p < m.min) qty = pp.qty; // deel te klein voor Bitvavo: dan alles
+          let qty = pp.qty * frac; if (qty * p < m.min || (pp.qty - qty) * p < m.min) qty = pp.qty; // deel of restant onder het Bitvavo-minimum: dan alles
           if (bal) qty = Math.min(qty, bal[market.split('-')[0]] || 0);
           if (qty * p >= m.min) {
             if (ordersToday() >= TR.maxPerDay) { act = 'houd'; why += ' · daglimiet orders bereikt'; }
             else {
               const r = await placeOrder({ market, side: 'sell', amount: qty, bot: 'Trader', reason: why });
               const fa = Number(r.filledAmount) || qty, got = Number(r.filledAmountQuote) - (r.feeCurrency === 'EUR' ? Number(r.feePaid) || 0 : 0);
-              const cOut = pp.cost * Math.min(1, fa / pp.qty); pp.qty = Math.max(0, pp.qty - fa); pp.cost = Math.max(0, pp.cost - cOut); if (pp.qty * p < 0.01) { pp.qty = 0; pp.cost = 0; pp.buys = 0; }
+              const cOut = pp.cost * Math.min(1, fa / pp.qty); pp.qty = Math.max(0, pp.qty - fa); pp.cost = Math.max(0, pp.cost - cOut); pp.buys = 0; if (pp.qty * p < 0.01) { pp.qty = 0; pp.cost = 0; }
               const pl = got - cOut; TR.realized[CFG.mode] = (TR.realized[CFG.mode] || 0) + pl; act = 'verkoop';
               tlog({ trade: true, market, side: 'sell', eur: got, qty: fa, price: p, reason: why, score: sig.score, pl });
             }
